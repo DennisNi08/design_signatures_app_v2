@@ -2,7 +2,7 @@
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script lang="ts" context="module">
+<script lang="ts" module>
   export interface Bar {
     label: string;
     color: readonly [string, string];
@@ -12,10 +12,18 @@
 </script>
 
 <script lang="ts">
-  export let bars: Bar[];
+  import { run } from 'svelte/legacy';
 
-  let max = 0;
-  $: max = Math.max(...bars.map(({ value }) => value));
+  interface Props {
+    bars: Bar[];
+  }
+
+  let { bars }: Props = $props();
+
+  let max = $state(0);
+  run(() => {
+    max = Math.max(...bars.map(({ value }) => value));
+  });
 </script>
 
 <div class="chart">

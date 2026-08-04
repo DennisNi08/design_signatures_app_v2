@@ -22,9 +22,13 @@
   import { shortDuration } from "../util/time";
   import timeline from "../util/timeline";
 
-  export let project: RealtimeProject;
+  interface Props {
+    project: RealtimeProject;
+  }
 
-  let timelinePinned = false;
+  let { project = $bindable() }: Props = $props();
+
+  let timelinePinned = $state(false);
 
   // it's possible that the last session could have been corrupted
   // due to, for example, the user closing the app with tracking in
@@ -57,10 +61,10 @@
     return total;
   }
 
-  let showProjectTimestamps = true;
+  let showProjectTimestamps = $state(true);
 
-  let timelineHeightEl: HTMLDivElement | undefined;
-  let timelineHeight = 1;
+  let timelineHeightEl: HTMLDivElement | undefined = $state();
+  let timelineHeight = $state(1);
   async function pinTimeline() {
     timelinePinned = true;
     await tick();
@@ -98,7 +102,7 @@
         class="timeline-spacer"
         role="presentation"
         style="height: {timelineHeight}px"
-      />
+></div>
     {:else}
       <div class="top-bar">
         <BackButton href="/" />
@@ -122,8 +126,8 @@
       {/if}
       <canvas
         use:timeline={{ project, selectNote: showNote }}
-        on:click={pinTimeline}
-      />
+        onclick={pinTimeline}
+></canvas>
     </div>
 
     {#if !timelinePinned}
@@ -154,7 +158,7 @@
           <div class="session-note" use:setNote={note} class:selected={false}>
             <div
               class="note-meta"
-              on:click={() => (showProjectTimestamps = !showProjectTimestamps)}
+              onclick={() => (showProjectTimestamps = !showProjectTimestamps)}
             >
               {#if showProjectTimestamps}
                 {shortDuration(getPreviousSessionTotal(i) + note.time)}

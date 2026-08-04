@@ -3,6 +3,8 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import { pop, push } from "svelte-spa-router";
   import { location, replace } from "svelte-spa-router/Router.svelte";
   import BackButton from "../components/BackButton.svelte";
@@ -21,16 +23,22 @@
   import type { DesignModel } from "../data/schema";
   import { delay } from "../util/delay";
 
-  let name = "";
-  let description = "";
+  let name = $state("");
+  let description = $state("");
 
-  let designModel: DesignModel;
-  let isCreating = false;
+  let designModel: DesignModel = $state();
+  let isCreating = $state(false);
 
-  export let params: { wild: string };
+  interface Props {
+    params: { wild: string };
+  }
 
-  let canContinue = false;
-  $: canContinue = name !== "" && designModel !== null && !isCreating;
+  let { params }: Props = $props();
+
+  let canContinue = $state(false);
+  run(() => {
+    canContinue = name !== "" && designModel !== null && !isCreating;
+  });
 
   async function go() {
     isCreating = true;

@@ -2,7 +2,7 @@
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script lang="ts" context="module">
+<script lang="ts" module>
   import caretDownIcon from "@iconify/icons-ic/baseline-keyboard-arrow-down";
   import caretUpIcon from "@iconify/icons-ic/baseline-keyboard-arrow-up";
   import Icon from "@iconify/svelte/dist/Icon.svelte";
@@ -23,14 +23,18 @@
 </script>
 
 <script lang="ts">
-  export let alignment: "left" | "right";
-  export let label: string;
-  export let descriptor: PopupMenuDescriptor;
+  interface Props {
+    alignment: "left" | "right";
+    label: string;
+    descriptor: PopupMenuDescriptor;
+  }
 
-  let opened = false;
+  let { alignment, label, descriptor }: Props = $props();
+
+  let opened = $state(false);
   let id = randomID();
 
-  let selectedItem = 0;
+  let selectedItem = $state(0);
 
   function setFocusOn(i: number) {
     if (i === -1) {
@@ -190,7 +194,7 @@
   function setRef(el: HTMLElement, i: number) {
     refs[i] = el;
   }
-  let button: HTMLButtonElement | null;
+  let button: HTMLButtonElement | null = $state();
 </script>
 
 <div class="popup-container" class:open={opened}>
@@ -201,8 +205,8 @@
     aria-haspopup="true"
     aria-controls="{id}_menu"
     aria-expanded={opened}
-    on:keydown={onButtonKeydown}
-    on:click={onButtonClick}
+    onkeydown={onButtonKeydown}
+    onclick={onButtonClick}
     bind:this={button}
   >
     {label}
@@ -217,16 +221,16 @@
   >
     {#each descriptor as item, i}
       {#if item.separator}
-        <li class="separator" role="separator" tabindex="-1" />
+        <li class="separator" role="separator" tabindex="-1"></li>
       {:else}
         <li
           class="item {item.class || ''}"
           role="menuitem"
           tabindex={i === selectedItem ? 0 : -1}
           use:setRef={i}
-          on:keydown={onItemKeydown(i)}
-          on:click={onItemClick(i)}
-          on:mouseover={onItemMouseover(i)}
+          onkeydown={onItemKeydown(i)}
+          onclick={onItemClick(i)}
+          onmouseover={onItemMouseover(i)}
         >
           {#if item.icon}
             <Icon icon={item.icon} />
@@ -237,7 +241,7 @@
     {/each}
   </ul>
   {#if opened}
-    <div class="scrim" role="presentation" on:click={close} />
+    <div class="scrim" role="presentation" onclick={close}></div>
   {/if}
 </div>
 

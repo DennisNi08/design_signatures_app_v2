@@ -7,10 +7,19 @@
 
   type GroupT = $$Generic<string | number>;
 
-  export let checked: boolean = false;
-  export let disabled: boolean = false;
-  export let label: string;
-  export let helptext: string = "";
+  interface Props {
+    checked?: boolean;
+    disabled?: boolean;
+    label: string;
+    helptext?: string;
+  }
+
+  let {
+    checked = $bindable(false),
+    disabled = false,
+    label,
+    helptext = ""
+  }: Props = $props();
 
   let id = randomID();
 </script>

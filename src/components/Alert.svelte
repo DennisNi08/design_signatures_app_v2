@@ -6,8 +6,13 @@
   import Icon from "@iconify/svelte/dist/Icon.svelte";
   import type { IconifyIcon } from "../types/IconifyIcon";
 
-  export let type: "info" | "danger" | "note" = "info";
-  export let icon: IconifyIcon | undefined = undefined;
+  interface Props {
+    type?: "info" | "danger" | "note";
+    icon?: IconifyIcon | undefined;
+    children?: import('svelte').Snippet;
+  }
+
+  let { type = "info", icon = undefined, children }: Props = $props();
 </script>
 
 <div class="alert type--{type}">
@@ -17,7 +22,7 @@
     </div>
   {/if}
   <div class="alert-body">
-    <slot />
+    {@render children?.()}
   </div>
 </div>
 

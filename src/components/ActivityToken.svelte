@@ -3,21 +3,35 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import ActivityToken from './ActivityToken.svelte';
   import type { DesignModel } from "../data/schema";
 
   // FIXME: this probably shouldn't be a function of ActivityToken.
   // I think it's only in the design model previewer, so since that's
-  // getting redone we should be able to take this away.
-  export let forEach: DesignModel | null = null;
-  let designModel: DesignModel;
-  $: designModel = forEach as DesignModel;
-  export let align: "left" | "right" | "center" = "left";
-  export let fixWidth = false;
-  export let space = false;
-  export let mini = false;
+  
+  let designModel: DesignModel = $derived(forEach as DesignModel);
+  
 
-  export let color: readonly [string, string] | null = null;
-  export let code: string | null = null;
+  interface Props {
+    // getting redone we should be able to take this away.
+    forEach?: DesignModel | null;
+    align?: "left" | "right" | "center";
+    fixWidth?: boolean;
+    space?: boolean;
+    mini?: boolean;
+    color?: readonly [string, string] | null;
+    code?: string | null;
+  }
+
+  let {
+    forEach = null,
+    align = "left",
+    fixWidth = false,
+    space = false,
+    mini = false,
+    color = null,
+    code = null
+  }: Props = $props();
 
   const NBSP = " ";
 </script>
@@ -26,7 +40,7 @@
   <ul style="text-align: {align}">
     {#each designModel.activities as { color, code }}
       <li>
-        <svelte:self space {color} {code} />
+        <ActivityToken space {color} {code} />
       </li>
     {/each}
   </ul>

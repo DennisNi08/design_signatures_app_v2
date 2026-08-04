@@ -7,12 +7,23 @@
   import { randomID } from "../../../util/id";
   const dispatch = createEventDispatcher();
 
-  export let name: string;
-  export let type: "boolean" | "string" | "number" | "date";
-  export let value: any;
-  export let hasRemove = false;
-  export let disabled = false;
-  export let isSpecialColor = false;
+  interface Props {
+    name: string;
+    type: "boolean" | "string" | "number" | "date";
+    value: any;
+    hasRemove?: boolean;
+    disabled?: boolean;
+    isSpecialColor?: boolean;
+  }
+
+  let {
+    name,
+    type,
+    value = $bindable(),
+    hasRemove = false,
+    disabled = false,
+    isSpecialColor = false
+  }: Props = $props();
 
   const id = randomID();
 
@@ -39,7 +50,7 @@
   {#if type === "boolean"}
     <input
       type="checkbox"
-      on:blur={blur}
+      onblur={blur}
       bind:checked={value}
       {id}
       {disabled}
@@ -49,28 +60,28 @@
     {#if isSpecialColor}
       <input
         type="text"
-        on:blur={blurS(0)}
+        onblur={blurS(0)}
         bind:value={value[0]}
         id={id + "1"}
         {disabled}
       />
       <input
         type="text"
-        on:blur={blurS(1)}
+        onblur={blurS(1)}
         bind:value={value[1]}
         id={id + "2"}
         {disabled}
       />
-    {:else}<input type="text" on:blur={blur} bind:value {id} {disabled} />{/if}
+    {:else}<input type="text" onblur={blur} bind:value {id} {disabled} />{/if}
   {/if}
   {#if type === "number"}
-    <input type="number" on:blur={blur} bind:value {id} {disabled} />
+    <input type="number" onblur={blur} bind:value {id} {disabled} />
   {/if}
   {#if type === "date"}
     <input
       type="datetime-local"
-      on:blur={blur}
-      on:change={setDate}
+      onblur={blur}
+      onchange={setDate}
       value={value
         ? value.toLocaleString("sv").replace(" ", "T")
         : new Date().toLocaleString("sv").replace(" ", "T")}
@@ -78,7 +89,7 @@
       {disabled}
     />
   {/if}
-  {#if hasRemove}<button on:click={remove}>-</button>{/if}
+  {#if hasRemove}<button onclick={remove}>-</button>{/if}
 </div>
 
 <style lang="scss">

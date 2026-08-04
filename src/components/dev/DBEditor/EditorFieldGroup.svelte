@@ -3,24 +3,38 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import type { EntityName } from "../../../data/schema";
   import type { TriggerInvoker } from "../../../util/trigger";
   import EditorField from "./EditorField.svelte";
   import EditorRefField from "./EditorRefField.svelte";
 
-  export let name: string;
   type PrimitiveTypeDescriptor = {
     primitive: "boolean" | "string" | "number" | "date";
   };
   type EntityTypeDescriptor = { entity: EntityName };
   type TypeDescriptor = PrimitiveTypeDescriptor | EntityTypeDescriptor;
-  export let type: TypeDescriptor;
-  export let value: readonly any[] = [];
-  export let setView: TriggerInvoker<[EntityName, string]> = () => {};
 
-  export let isSpecialColor = false;
+  interface Props {
+    name: string;
+    type: TypeDescriptor;
+    value?: readonly any[];
+    setView?: TriggerInvoker<[EntityName, string]>;
+    isSpecialColor?: boolean;
+  }
 
-  $: if (!Array.isArray(value)) value = [];
+  let {
+    name,
+    type,
+    value = $bindable([]),
+    setView = () => {},
+    isSpecialColor = false
+  }: Props = $props();
+
+  run(() => {
+    if (!Array.isArray(value)) value = [];
+  });
 
   function getDefault() {
     if (type.hasOwnProperty("primitive")) {
@@ -92,7 +106,7 @@
         />
       {/if}
     {/each}
-    <button on:click={addOne}>+</button>
+    <button onclick={addOne}>+</button>
   </div>
 </div>
 

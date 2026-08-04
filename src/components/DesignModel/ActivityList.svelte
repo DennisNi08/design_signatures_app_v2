@@ -2,8 +2,12 @@
   import type { DesignModel } from "../../data/schema";
   import ActivityToken from "../ActivityToken.svelte";
 
-  export let activities: DesignModel["activities"];
-  export let small = true;
+  interface Props {
+    activities: DesignModel["activities"];
+    small?: boolean;
+  }
+
+  let { activities, small = true }: Props = $props();
 </script>
 
 {#each activities as { name, code, color }}

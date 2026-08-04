@@ -23,24 +23,28 @@
   import { download, downloadBlob } from "../util/download";
   import timeline from "../util/timeline";
 
-  export let params: { id: string };
+  interface Props {
+    params: { id: string };
+  }
+
+  let { params }: Props = $props();
 
   let projectPromise = getProjectOrFail(params.id);
 
-  let project: RealtimeProject | AsyncProject;
+  let project: RealtimeProject | AsyncProject = $state();
   let projectData: ThenType<typeof projectPromise> | undefined;
   projectPromise.then((res) => {
     projectData = res;
     project = res[1];
   });
 
-  let exportType: "image" | "data" = "image";
-  let imageSize: number = 500;
-  let imageScale: number = Math.round(window.devicePixelRatio) ?? 1;
-  let showNotes = false;
-  let showTime = true;
+  let exportType: "image" | "data" = $state("image");
+  let imageSize: number = $state(500);
+  let imageScale: number = $state(Math.round(window.devicePixelRatio) ?? 1);
+  let showNotes = $state(false);
+  let showTime = $state(true);
 
-  let canvasElement: HTMLCanvasElement | undefined;
+  let canvasElement: HTMLCanvasElement | undefined = $state();
 
   async function doExport() {
     if (!project) await projectPromise;
@@ -129,7 +133,7 @@
                 showNotes,
                 showTime,
               }}
-            />
+></canvas>
           </HorizontalScrollArea>
         {:else}
           <SegmentedSelector
@@ -160,7 +164,7 @@
                 showNotes,
                 // hideEmptyDays
               }}
-            />
+></canvas>
           </HorizontalScrollArea>
         {/if}
       {:else if exportType === "data"}

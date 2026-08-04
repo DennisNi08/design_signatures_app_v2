@@ -3,21 +3,33 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import { onTrigger } from "../../../util/trigger";
   import type { ITriggerPassable, TriggerInvoker } from "../../../util/trigger";
   import { getDesignModel, newDesignModel } from "../../../data/database";
   import type { DesignModel, EntityName } from "../../../data/schema";
   import EditorField from "./EditorField.svelte";
-  // import EditorFieldGroup from "./EditorFieldGroup.svelte";
+  
 
-  export let setView: TriggerInvoker<[EntityName, string | null]>;
-  export let save: ITriggerPassable<void>;
-  export let remove: ITriggerPassable<void>;
-  export let id: string;
+  interface Props {
+    // import EditorFieldGroup from "./EditorFieldGroup.svelte";
+    setView: TriggerInvoker<[EntityName, string | null]>;
+    save: ITriggerPassable<void>;
+    remove: ITriggerPassable<void>;
+    id: string;
+  }
 
-  let dbObj: DesignModel;
+  let {
+    setView,
+    save,
+    remove,
+    id
+  }: Props = $props();
+
+  let dbObj: DesignModel = $state();
   let loadedId: string | null = null;
-  let loading = true;
+  let loading = $state(true);
 
   async function loadObj() {
     loading = true;
@@ -28,7 +40,9 @@
     }
     loading = false;
   }
-  $: if (id !== loadedId) loadObj();
+  run(() => {
+    if (id !== loadedId) loadObj();
+  });
 
   onTrigger(save, async () => {
     await dbObj.save();

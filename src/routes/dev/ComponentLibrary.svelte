@@ -14,7 +14,11 @@
   import PopupMenuDemo from "./ComponentLibrary/PopupMenuDemo.svelte";
   import SegmentedSelectorDemo from "./ComponentLibrary/SegmentedSelectorDemo.svelte";
 
-  export let params: { wild: string };
+  interface Props {
+    params: { wild: string };
+  }
+
+  let { params }: Props = $props();
 
   let components: Record<string, any> = {
     "activity-toggle": ActivityToggleDemo,
@@ -41,5 +45,6 @@
     </ul>
   </ContentFrame>
 {:else}
-  <svelte:component this={components[params.wild.replace("/", "")]} />
+  {@const SvelteComponent = components[params.wild.replace("/", "")]}
+  <SvelteComponent />
 {/if}

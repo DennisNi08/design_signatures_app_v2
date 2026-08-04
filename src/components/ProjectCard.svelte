@@ -9,12 +9,16 @@
   import CardDotGrid from "./CardDotGrid.svelte";
   import CardTimeline from "./CardTimeline.svelte";
 
-  export let newProjectPlaceholder = false;
-  export let loadingPlaceholder = false;
-  export let id: string | null = null;
+  interface Props {
+    newProjectPlaceholder?: boolean;
+    loadingPlaceholder?: boolean;
+    id?: string | null;
+  }
 
-  let loading = true;
-  let project: RealtimeProject | AsyncProject | null = null;
+  let { newProjectPlaceholder = false, loadingPlaceholder = false, id = null }: Props = $props();
+
+  let loading = $state(true);
+  let project: RealtimeProject | AsyncProject | null = $state(null);
 
   if (newProjectPlaceholder) {
     loading = false;

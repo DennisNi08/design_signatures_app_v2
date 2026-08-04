@@ -10,15 +10,25 @@
   import { randomID } from "../../../util/id";
   const dispatch = createEventDispatcher();
 
-  export let name: string;
-  export let type: EntityName;
-  export let value: any = null;
-  export let hasRemove = false;
-  export let setView: TriggerInvoker<[EntityName, string]>;
+  interface Props {
+    name: string;
+    type: EntityName;
+    value?: any;
+    hasRemove?: boolean;
+    setView: TriggerInvoker<[EntityName, string]>;
+  }
+
+  let {
+    name,
+    type,
+    value = $bindable(null),
+    hasRemove = false,
+    setView
+  }: Props = $props();
 
   const id = randomID();
 
-  $: refid = value ? value.id : "(no reference!)";
+  let refid = $derived(value ? value.id : "(no reference!)");
   async function validate(this: HTMLInputElement | { value: any }) {
     const givenId = this.value;
     // @ts-expect-error
@@ -48,10 +58,10 @@
 <div class="field">
   {#if name}<label for={id}>{name}</label>{/if}
   <div class="label-btn-group">
-    <input type="text" value={refid} on:blur={validate} on:click={clickInput} />
-    {#if value && value.id}<button on:click={go}>go</button>{/if}
+    <input type="text" value={refid} onblur={validate} onclick={clickInput} />
+    {#if value && value.id}<button onclick={go}>go</button>{/if}
   </div>
-  {#if hasRemove}<button on:click={remove}>-</button>{/if}
+  {#if hasRemove}<button onclick={remove}>-</button>{/if}
 </div>
 
 <style lang="scss">

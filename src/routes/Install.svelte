@@ -25,7 +25,7 @@
     showInstallPrompt,
   } from "../util/pwa";
 
-  let copied = false;
+  let copied = $state(false);
   async function doCopy() {
     copied = await copyURL();
   }

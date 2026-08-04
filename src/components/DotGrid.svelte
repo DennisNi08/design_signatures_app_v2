@@ -2,11 +2,13 @@
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script lang="ts" context="module">
+<script lang="ts" module>
   export type ViewMode = "day" | "week" | "month";
 </script>
 
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import addIcon from "@iconify/icons-ic/baseline-add";
   import leftChevron from "@iconify/icons-ic/baseline-chevron-left";
   import rightChevron from "@iconify/icons-ic/baseline-chevron-right";
@@ -43,34 +45,48 @@
   import NoteCorner from "./NoteCorner.svelte";
   import SegmentedSelector from "./SegmentedSelector.svelte";
 
-  export let project: AsyncProject;
   let { reportingPeriod, periodAlignment } = project;
-  export let entryTable: EntryTable;
-  export let view: ViewMode;
-  export let viewOptions: [ViewMode, string][];
-  let viewMonthDisplay: string = "";
-  let viewYearDisplay: string = "";
-  let viewContextDisplay: string = "";
+  let viewMonthDisplay: string = $state("");
+  let viewYearDisplay: string = $state("");
+  let viewContextDisplay: string = $state("");
 
-  export let viewDate: Date;
-  let columns: SimpleDate[] = [];
-  let columnData: (AsyncEntry["data"] | undefined)[] = [];
-  let columnNotes: boolean[] = [];
-  export let activeEntry: AsyncEntry | null;
+  let columns: SimpleDate[] = $state([]);
+  let columnData: (AsyncEntry["data"] | undefined)[] = $state([]);
+  let columnNotes: boolean[] = $state([]);
 
-  export let entryLabel: string;
 
-  export let updateSummary: () => void;
 
-  let showActivityDefinitions = false;
+  let showActivityDefinitions = $state(false);
 
-  let pointMax: number = 0;
-  let entryGraphMax = 0;
-  export let selectedActivity: number;
+  let pointMax: number = $state(0);
+  let entryGraphMax = $state(0);
+  interface Props {
+    project: AsyncProject;
+    entryTable: EntryTable;
+    view: ViewMode;
+    viewOptions: [ViewMode, string][];
+    viewDate: Date;
+    activeEntry: AsyncEntry | null;
+    entryLabel: string;
+    updateSummary: () => void;
+    selectedActivity: number;
+  }
 
-  let userDate: string = toDateString(viewDate);
-  let userDateField: HTMLInputElement;
-  let showUserDate = false;
+  let {
+    project = $bindable(),
+    entryTable,
+    view = $bindable(),
+    viewOptions,
+    viewDate = $bindable(),
+    activeEntry = $bindable(),
+    entryLabel = $bindable(),
+    updateSummary,
+    selectedActivity = $bindable()
+  }: Props = $props();
+
+  let userDate: string = $state(toDateString(viewDate));
+  let userDateField: HTMLInputElement = $state();
+  let showUserDate = $state(false);
 
   /**
    * Change to a particular date. If not given, recalculates based on the
@@ -182,14 +198,16 @@
     );
   }
 
-  let lastView = view;
-  $: if (lastView !== view) {
-    lastView = view;
-    if (view === "day") {
-      selectedActivity = -1;
+  let lastView = $state(view);
+  run(() => {
+    if (lastView !== view) {
+      lastView = view;
+      if (view === "day") {
+        selectedActivity = -1;
+      }
+      recalculate();
     }
-    recalculate();
-  }
+  });
 
   function updateFromUserDate() {
     let date: Date;
@@ -300,7 +318,7 @@
     push(`/projects/${project.id}/?delete`);
   }
 
-  let isDeletingEntry = false;
+  let isDeletingEntry = $state(false);
   async function deleteEntry() {
     if (isDeletingEntry) return;
     isDeletingEntry = true;
@@ -348,7 +366,7 @@
   };
 
   type Activity = DesignModel["activities"][number];
-  let activityDefinitionToShow: Activity | undefined = undefined;
+  let activityDefinitionToShow: Activity | undefined = $state(undefined);
   function showDefinition(activity: Activity) {
     activityDefinitionToShow = activity;
   }
@@ -362,7 +380,7 @@
 <div class="dotgrid-body">
   <button
     class="dotgrid-activities"
-    on:click={() => {
+    onclick={() => {
       showActivityDefinitions = !showActivityDefinitions;
     }}
   >
@@ -382,7 +400,7 @@
 
   <div class="dotgrid-column-area">
     <div class="dotgrid-context-controls">
-      <button on:click={nudgeDateDown} class="dotgrid-control-nudge"
+      <button onclick={nudgeDateDown} class="dotgrid-control-nudge"
         ><Icon icon={leftChevron} /></button
       >
       {#if showUserDate}
@@ -391,13 +409,13 @@
           type="date"
           bind:this={userDateField}
           bind:value={userDate}
-          on:change={updateFromUserDate}
-          on:blur={() => (showUserDate = false)}
+          onchange={updateFromUserDate}
+          onblur={() => (showUserDate = false)}
         />
       {:else}
         <button
           class="grow dotgrid-control-context"
-          on:click={async () => {
+          onclick={async () => {
             showUserDate = true;
             await tick();
             userDateField?.focus();
@@ -405,18 +423,18 @@
           }}>{viewContextDisplay}</button
         >
       {/if}
-      <button on:click={nudgeDateUp} class="dotgrid-control-nudge"
+      <button onclick={nudgeDateUp} class="dotgrid-control-nudge"
         ><Icon icon={rightChevron} /></button
       >
     </div>
 
     {#if showActivityDefinitions}
       <div class="dotgrid-definitions">
-        <div class="dotgrid-column-header" />
+        <div class="dotgrid-column-header"></div>
         {#each project.designModel.activities as activity}
           <button
             class="dotgrid-definition-row choose-theme-color"
-            on:click={() => showDefinition(activity)}
+            onclick={() => showDefinition(activity)}
             style="--activity-color-light: #{activity
               .color[0]}; --activity-color-dark: #{activity.color[1]}"
           >
@@ -444,7 +462,7 @@
                 {#if selectedActivity !== -1}
                   <button
                     class="tiny clear"
-                    on:click={() => (selectedActivity = -1)}
+                    onclick={() => (selectedActivity = -1)}
                   >
                     <Icon icon={clearIcon} />
                   </button>
@@ -459,14 +477,14 @@
                     )}
                   {/if}
                 </div>
-                <button class="tiny edit" on:click={editEntry}>
+                <button class="tiny edit" onclick={editEntry}>
                   <Icon icon={editIcon} />
                   Edit entry
                 </button>
                 <button
                   class="tiny delete"
                   aria-label="delete entry"
-                  on:click={showDelete}
+                  onclick={showDelete}
                 >
                   <Icon icon={deleteIcon} />
                 </button>
@@ -475,7 +493,7 @@
             {#each project.designModel.activities as activity, i}
               <button
                 class="dotgrid-chart-row choose-theme-color"
-                on:click={selectActivity(i)}
+                onclick={selectActivity(i)}
                 style="--activity-color-light: #{activity
                   .color[0]}; --activity-color-dark: #{activity.color[1]}"
               >
@@ -496,7 +514,7 @@
           </div>
         {:else}
           {#each columns as column, columnIdx}
-            <button class="dotgrid-column" on:click={drillDown(column)}>
+            <button class="dotgrid-column" onclick={drillDown(column)}>
               <div class="dotgrid-column-header">
                 {getColumnHeader(column)}
                 {#if columnNotes[columnIdx]}

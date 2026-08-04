@@ -1,8 +1,10 @@
+<!-- @migration-task Error while migrating Svelte code: Unexpected token
+https://svelte.dev/e/js_parse_error -->
 <!--
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script type="ts">
+<script lang="ts">
   import down from "@iconify/icons-ic/baseline-arrow-drop-down";
   import deleteIcon from "@iconify/icons-ic/baseline-delete";
   import dragIcon from "@iconify/icons-ic/baseline-drag-indicator";

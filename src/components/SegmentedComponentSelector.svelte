@@ -10,13 +10,25 @@
   type InnerComponentType = $$Generic<SvelteComponent>;
   type Options = string | number;
 
-  export let component: ComponentConstructor<InnerComponentType>;
-  export let direction: "horizontal" | "vertical" = "horizontal";
-  export let options: [Options, InnerComponentType["$$"]["props"]][];
-  export let value: Options | null;
-  export let label: string = "";
-  export let inlabel: boolean = false;
-  export let fullWidth: boolean = false;
+  interface Props {
+    component: ComponentConstructor<InnerComponentType>;
+    direction?: "horizontal" | "vertical";
+    options: [Options, InnerComponentType["$$"]["props"]][];
+    value: Options | null;
+    label?: string;
+    inlabel?: boolean;
+    fullWidth?: boolean;
+  }
+
+  let {
+    component,
+    direction = "horizontal",
+    options,
+    value = $bindable(),
+    label = "",
+    inlabel = false,
+    fullWidth = false
+  }: Props = $props();
 
   let idPrefix = randomID();
 </script>
@@ -33,8 +45,9 @@
       bind:group={value}
       value={optionValue}
     />
+    {@const SvelteComponent_1 = component}
     <label for="{idPrefix}__{i}">
-      <svelte:component this={component} {...optionProps} />
+      <SvelteComponent_1 {...optionProps} />
     </label>
   {/each}
 </div>

@@ -9,12 +9,16 @@
   import type { ITriggerPassable } from "../../../util/trigger";
   const typeOptions = ["ActivitySet", "Note", "Project", "Session"];
 
-  export let selectedType: EntityName = "DesignModel";
-  export let selectedId: string | null = null;
-  export let setViewTrigger: ITriggerPassable<[EntityName, string | null]>;
+  interface Props {
+    selectedType?: EntityName;
+    selectedId?: string | null;
+    setViewTrigger: ITriggerPassable<[EntityName, string | null]>;
+  }
 
-  let loading = true;
-  let idOptions: string[] = [];
+  let { selectedType = $bindable("DesignModel"), selectedId = $bindable(null), setViewTrigger }: Props = $props();
+
+  let loading = $state(true);
+  let idOptions: string[] = $state([]);
 
   async function changeType() {
     loading = true;
@@ -38,8 +42,8 @@
   });
 </script>
 
-<!-- svelte-ignore a11y-no-onchange -->
-<select bind:value={selectedType} on:change={changeType}>
+<!-- svelte-ignore a11y_no_onchange -->
+<select bind:value={selectedType} onchange={changeType}>
   {#each typeOptions as option}
     <option value={option}>{option}</option>
   {/each}

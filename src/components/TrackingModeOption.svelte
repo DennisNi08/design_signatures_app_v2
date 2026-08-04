@@ -8,7 +8,11 @@
   import helpIcon from "@iconify/icons-ic/baseline-help-outline";
   import Icon from "@iconify/svelte/dist/Icon.svelte";
 
-  export let type: "realtime" | "async";
+  interface Props {
+    type: "realtime" | "async";
+  }
+
+  let { type }: Props = $props();
 
   const data = {
     realtime: {

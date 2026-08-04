@@ -3,7 +3,11 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  export let text: string;
+  interface Props {
+    text: string;
+  }
+
+  let { text }: Props = $props();
 </script>
 
 {text}

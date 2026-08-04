@@ -23,9 +23,9 @@
   import { colorScheme } from "../../util/colorScheme";
   import { canInstall, isInstalled } from "../../util/pwa";
 
-  let reloadSuppressed = false;
-  let alwaysShowOnboarding = false;
-  let showCanvasTimelineOnProjectPage = false;
+  let reloadSuppressed = $state(false);
+  let alwaysShowOnboarding = $state(false);
+  let showCanvasTimelineOnProjectPage = $state(false);
   (async function () {
     reloadSuppressed = await CONFIG.getDevSuppressBeforeUnload();
     alwaysShowOnboarding = await CONFIG.getDevAlwaysShowOnboarding();
@@ -133,7 +133,7 @@
   <p>
     Prevent reload/close while tracking:
     <button
-      on:click={() => {
+      onclick={() => {
         reloadSuppressed = !reloadSuppressed;
         CONFIG.setDevSuppressBeforeUnload(reloadSuppressed);
       }}>{reloadSuppressed ? "suppressed" : "normal"}</button
@@ -143,7 +143,7 @@
   <p>
     Show canvas timeline on async project page:
     <button
-      on:click={() => {
+      onclick={() => {
         showCanvasTimelineOnProjectPage = !showCanvasTimelineOnProjectPage;
         CONFIG.setDevShowCanvasTimelineOnProjectPage(
           showCanvasTimelineOnProjectPage
@@ -155,7 +155,7 @@
   <p>
     Show onboarding on launch:
     <button
-      on:click={() => {
+      onclick={() => {
         alwaysShowOnboarding = !alwaysShowOnboarding;
         CONFIG.setDevAlwaysShowOnboarding(alwaysShowOnboarding);
       }}>{alwaysShowOnboarding ? "always" : "normal"}</button
@@ -170,10 +170,10 @@
   <Header>Danger Zone</Header>
   <p>
     Remove all entries from the database:
-    <button on:click={deleteAll}>purge</button>
+    <button onclick={deleteAll}>purge</button>
   </p>
   <p>
     Delete the database itself (including configuration):
-    <button on:click={deleteDb}>delete</button>
+    <button onclick={deleteDb}>delete</button>
   </p>
 </ContentFrame>

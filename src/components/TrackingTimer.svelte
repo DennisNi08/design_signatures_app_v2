@@ -9,15 +9,19 @@
   import InvisibleButton from "./InvisibleButton.svelte";
   import { pad, splitDuration } from "../util/time";
 
-  export let sessionTime: number;
-  export let projectTime: number;
 
-  export let displayMode: "project" | "session" | "none";
+  interface Props {
+    sessionTime: number;
+    projectTime: number;
+    displayMode: "project" | "session" | "none";
+  }
 
-  let time: { hours: number; minutes: number; seconds: number };
-  $: time = splitDuration(
+  let { sessionTime, projectTime, displayMode = $bindable() }: Props = $props();
+
+  let time: { hours: number; minutes: number; seconds: number } = $derived(splitDuration(
     displayMode === "session" ? sessionTime : sessionTime + projectTime
-  );
+  ));
+  
 
   function nextMode() {
     switch (displayMode) {

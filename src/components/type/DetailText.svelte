@@ -1,10 +1,18 @@
+<script lang="ts">
+  interface Props {
+    children?: import('svelte').Snippet;
+  }
+
+  let { children }: Props = $props();
+</script>
+
 <!--
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
 
 <p>
-  <slot />
+  {@render children?.()}
 </p>
 
 <style lang="scss">

@@ -3,16 +3,24 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import type { AsyncEntry } from "../data/schema";
   import NoteCorner from "./NoteCorner.svelte";
 
-  export let data: AsyncEntry["data"][0] | undefined;
-  export let max: number;
-
-  let size: number = 0;
-  $: if (data && data.value && max) {
-    size = Math.sqrt(data.value / max);
+  interface Props {
+    data: AsyncEntry["data"][0] | undefined;
+    max: number;
   }
+
+  let { data, max }: Props = $props();
+
+  let size: number = $state(0);
+  run(() => {
+    if (data && data.value && max) {
+      size = Math.sqrt(data.value / max);
+    }
+  });
 </script>
 
 <div class="cell" class:has-time={data?.value}>
@@ -22,7 +30,7 @@
     {/if}
     <div class="cell-content">
       {#if data.value}
-        <div class="dot" style="transform: scale({size})" />
+        <div class="dot" style="transform: scale({size})"></div>
         <!-- {data.value} -->
       {:else}
         <div class="missing">-</div>

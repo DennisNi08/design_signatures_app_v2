@@ -8,14 +8,24 @@
   import InputNumberField from "./InputNumberField.svelte";
   import Modal from "./Modal.svelte";
 
-  export let visible: boolean;
-  export let closeModal: () => void;
-  export let undoIcon: IconifyIcon;
-  export let time: number;
-  export let tracker: SessionTracker;
+  interface Props {
+    visible: boolean;
+    closeModal: () => void;
+    undoIcon: IconifyIcon;
+    time: number;
+    tracker: SessionTracker;
+  }
+
+  let {
+    visible = $bindable(),
+    closeModal,
+    undoIcon,
+    time = $bindable(),
+    tracker
+  }: Props = $props();
 
   let max = Math.floor(time / 1000);
-  let rewindSeconds: number = Math.min(30, max);
+  let rewindSeconds: number = $state(Math.min(30, max));
 
   function commitUndo() {
     rewindSeconds = Math.min(max, Math.max(1, rewindSeconds));

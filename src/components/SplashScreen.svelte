@@ -8,9 +8,19 @@
   import type { IconifyIcon } from "../types/IconifyIcon";
   import { delay as startDelay } from "../util/delay";
 
-  export let icon: IconifyIcon;
-  export let label: string;
-  export let delay: number = 0;
+  interface Props {
+    icon: IconifyIcon;
+    label: string;
+    delay?: number;
+    children?: import('svelte').Snippet;
+  }
+
+  let {
+    icon,
+    label,
+    delay = 0,
+    children
+  }: Props = $props();
 
   let visible = startDelay(delay);
 </script>
@@ -21,7 +31,7 @@
       <Icon {icon} />
     </div>
     <h1>{label}</h1>
-    <slot />
+    {@render children?.()}
   </div>
 {/await}
 

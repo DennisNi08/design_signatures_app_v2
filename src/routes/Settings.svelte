@@ -93,7 +93,7 @@
     }
   }
 
-  let tapCount = 0;
+  let tapCount = $state(0);
 </script>
 
 <main class="device-frame page">

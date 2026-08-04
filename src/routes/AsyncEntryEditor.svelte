@@ -3,6 +3,8 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import totalAlertIcon from "@iconify/icons-ic/baseline-percentage";
   import ActivityEntrySlat from "../components/ActivityEntrySlat.svelte";
   import Alert from "../components/Alert.svelte";
@@ -15,11 +17,21 @@
   import type { AsyncEntry, AsyncProject, DesignModel } from "../data/schema";
   import { fromDate, MONTH_NAME } from "../util/date";
 
-  export let project: AsyncProject;
-  export let entry: AsyncEntry;
-  export let label: string;
-  export let save: () => Promise<void>;
-  export let designModel: DesignModel;
+  interface Props {
+    project: AsyncProject;
+    entry: AsyncEntry;
+    label: string;
+    save: () => Promise<void>;
+    designModel: DesignModel;
+  }
+
+  let {
+    project,
+    entry = $bindable(),
+    label = $bindable(),
+    save,
+    designModel
+  }: Props = $props();
 
   const TOTAL_PERCENT_FUDGE_ALLOW = 1;
 
@@ -28,29 +40,17 @@
     label = `${MONTH_NAME[date.month]} ${date.day}, ${date.year}`;
   }
 
-  let values = entry.data.map((data) => roundD2(data.value / 60));
-  let notes = entry.data.map((data) => data.note);
+  let values = $state(entry.data.map((data) => roundD2(data.value / 60)));
+  let notes = $state(entry.data.map((data) => data.note));
 
   type EntryMode = "raw" | "percent";
-  let entryMode = project.getMeta("entryUnit", "raw");
-  let lastEntryMode: EntryMode = "raw";
-  let total = 0;
-  let totalPercentage = 0;
-  let totalPercentageOK = true;
+  let entryMode = $state(project.getMeta("entryUnit", "raw"));
+  let lastEntryMode: EntryMode = $state("raw");
+  let total = $state(0);
+  let totalPercentage = $state(0);
+  let totalPercentageOK = $state(true);
 
   calculateTotal();
-  $: if (lastEntryMode !== entryMode) {
-    lastEntryMode = entryMode;
-    project.setMeta("entryUnit", entryMode);
-    project.save();
-    if (entryMode === "percent") {
-      values = values.map((value) => value && roundD2((value * 100) / total));
-      calculateTotalPercentage();
-    } else {
-      values = values.map((value) => value && roundD2((value * total) / 100));
-      calculateTotal();
-    }
-  }
 
   function roundD2(v: number) {
     return Math.round(100 * v) / 100;
@@ -111,11 +111,25 @@
     }
     save();
   }
+  run(() => {
+    if (lastEntryMode !== entryMode) {
+      lastEntryMode = entryMode;
+      project.setMeta("entryUnit", entryMode);
+      project.save();
+      if (entryMode === "percent") {
+        values = values.map((value) => value && roundD2((value * 100) / total));
+        calculateTotalPercentage();
+      } else {
+        values = values.map((value) => value && roundD2((value * total) / 100));
+        calculateTotal();
+      }
+    }
+  });
 </script>
 
-<svelte:window on:beforeunload={beforeUnload} />
+<svelte:window onbeforeunload={beforeUnload} />
 <div class="header">{label}</div>
-<div class="spacer" role="presentation" />
+<div class="spacer" role="presentation"></div>
 <ContentFrame>
   <RichLabel label="Activity times">
     <SegmentedSelector

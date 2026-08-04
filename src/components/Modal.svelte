@@ -8,20 +8,33 @@
   import ButtonGroup from "./ButtonGroup.svelte";
   import Header from "./type/Header.svelte";
 
-  export let visible = true;
-  export let status: string | null = null;
-  export let title: string | null = null;
-  export let closeWithScrim = true;
-  export let maxWidth = false;
 
-  export let buttons: {
+  interface Props {
+    visible?: boolean;
+    status?: string | null;
+    title?: string | null;
+    closeWithScrim?: boolean;
+    maxWidth?: boolean;
+    buttons?: {
     label: string;
     onClick: (arg0: Event) => void;
     icon?: {
       body: string;
     };
     disabled?: boolean;
-  }[] = [];
+  }[];
+    children?: import('svelte').Snippet;
+  }
+
+  let {
+    visible = $bindable(true),
+    status = null,
+    title = null,
+    closeWithScrim = true,
+    maxWidth = false,
+    buttons = [],
+    children
+  }: Props = $props();
 
   const dispatch = createEventDispatcher();
 
@@ -45,7 +58,7 @@
 
 {#if visible}
   <div role="dialog" aria-labelledby="dialog__Title" use:inject>
-    <div class="scrim" on:click={clickScrim} />
+    <div class="scrim" onclick={clickScrim}></div>
     <div class="modal" class:maxWidth>
       {#if status}
         <div class="status">{status}</div>
@@ -56,7 +69,7 @@
             <Header>{title}</Header>
           </div>
         {/if}
-        <slot />
+        {@render children?.()}
         {#if buttons.length}
           <ButtonGroup>
             {#each buttons as { label, onClick, icon, disabled }}

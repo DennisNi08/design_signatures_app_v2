@@ -3,6 +3,9 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { createBubbler } from 'svelte/legacy';
+
+  const bubble = createBubbler();
   import infoIcon from "@iconify/icons-ic/baseline-info";
   import editIcon from "@iconify/icons-ic/baseline-edit";
   import Icon from "@iconify/svelte/dist/Icon.svelte";
@@ -10,19 +13,29 @@
   import InvisibleButton from "./InvisibleButton.svelte";
   import InputField from "./InputField.svelte";
 
-  export let activity: DesignModel["activities"][0];
-  export let value: number;
-  export let note: string;
-  export let entryMode: "raw" | "percent";
 
-  let inputUnit: string;
-  $: inputUnit = entryMode === "raw" ? "hrs" : "%";
+  let inputUnit: string = $derived(entryMode === "raw" ? "hrs" : "%");
 
-  let showInfo = false;
-  let showNote = false;
+  let showInfo = $state(false);
+  let showNote = $state(false);
 
-  export let isTotalRow = false;
-  export let isTotalDisabled = false;
+  interface Props {
+    activity: DesignModel["activities"][0];
+    value: number;
+    note: string;
+    entryMode: "raw" | "percent";
+    isTotalRow?: boolean;
+    isTotalDisabled?: boolean;
+  }
+
+  let {
+    activity,
+    value = $bindable(),
+    note = $bindable(),
+    entryMode,
+    isTotalRow = false,
+    isTotalDisabled = false
+  }: Props = $props();
 
   function select(this: HTMLInputElement) {
     // We don't use select() because this seems to show the context menu, too
@@ -33,6 +46,7 @@
     this.setSelectionRange(0, this.value.length);
     this.type = "number";
   }
+  
 </script>
 
 <div
@@ -56,9 +70,9 @@
     <input
       type="number"
       bind:value
-      on:input
-      on:blur
-      on:focus={select}
+      oninput={bubble('input')}
+      onblur={bubble('blur')}
+      onfocus={select}
       disabled={isTotalDisabled}
       min={0}
     />

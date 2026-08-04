@@ -5,7 +5,11 @@
 <script lang="ts">
   import { replace } from "svelte-spa-router/Router.svelte";
 
-  export let params: any = null;
+  interface Props {
+    params?: any;
+  }
+
+  let { params = null }: Props = $props();
 
   // noop to give this prop a use :)
   params;

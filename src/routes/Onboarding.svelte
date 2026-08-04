@@ -2,14 +2,15 @@
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script lang="ts" context="module">
+<script lang="ts" module>
   const SPLASH_OVERLAY_DELAY_TIME = 2000;
   const SPLASH_OVERLAY_FADE_TIME = 500;
 </script>
 
 <script lang="ts">
   import { onMount } from "svelte";
-  import { Carousel, CarouselItem } from "svelte-snappy-carousel";
+  import Carousel from "../components/Carousel.svelte";
+  import CarouselItem from "../components/CarouselItem.svelte";
   import { spring } from "svelte/motion";
   import { fade } from "svelte/transition";
   import Logo from "../assets/Logo.svelte";
@@ -26,7 +27,8 @@
   import CONFIG from "../data/config";
   import { delay } from "../util/delay";
 
-  let showOverlay = true;
+  let showOverlay = $state(true);
+  let visibleItem = $state(0)
 
   onMount(async () => {
     await delay(SPLASH_OVERLAY_DELAY_TIME);
@@ -59,8 +61,8 @@
   {#if showOverlay}
     <div
       class="overlay"
-      out:fade={{ duration: SPLASH_OVERLAY_FADE_TIME }}
-      on:click={() => (showOverlay = false)}
+      out:fade|global={{ duration: SPLASH_OVERLAY_FADE_TIME }}
+      onclick={() => (showOverlay = false)}
     >
       <Logo width="12rem" />
       <div class="splash-welcome">
@@ -68,7 +70,8 @@
       </div>
     </div>
   {/if}
-  <Carousel>
+  <!--Remember to update count if a slide is added to onboarding-->
+  <Carousel bind:visibleItem count={5}>
     <CarouselItem>
       <div class="slide">
         <Header>Discover your design signature</Header>
@@ -190,40 +193,24 @@
         </div>
       </div>
     </CarouselItem>
-    <div
-      class="controls"
-      slot="inner-controls"
-      let:next
-      let:previous
-      let:nextAvailable
-      let:previousAvailable
-      let:count
-      let:position
-    >
-      {#if position !== count - 1}
-        <div class="skip-button" transition:fade={{ duration: 150 }}>
-          <Button small on:click={exitOnboarding}>Skip</Button>
-        </div>
-      {/if}
-      <CarouselControls
-        {next}
-        {previous}
-        {nextAvailable}
-        {previousAvailable}
-        {count}
-        {position}
-      />
-    </div>
-    <div
+
+     {#snippet controls({next,previous,nextAvailable,previousAvailable,count,position})}
+     <div
       class="swoosh"
-      slot="outer-controls"
       style="transform: translateX(-{$swooshPos}px);"
-      let:position
-      let:count
       use:updatePosEffect={position / count}
     >
       <OnboardingSwoosh />
     </div>
+     <div class="controls">
+      {#if position !== count - 1}
+  <div class="skip-button" transition:fade|global={{ duration: 150 }}>
+    <Button small on:click={exitOnboarding}>Skip</Button>
+    </div>
+{/if}
+     <CarouselControls {next} {previous} {nextAvailable} {previousAvailable} {count} position={position}/>
+     </div>
+     {/snippet}
   </Carousel>
 </main>
 
@@ -231,9 +218,11 @@
   @import "src/styles/tokens";
   @import "src/styles/type";
   .page {
+    position: relative;
+    z-index: 0;
     background-color: $alt-background-color;
     > :global(.carousel-container) {
-      z-index: 1;
+      z-index: 0;
     }
   }
 
@@ -280,6 +269,7 @@
   }
   .controls {
     position: fixed;
+    z-index: 2;
     bottom: 0;
     left: 0;
     width: 100%;
@@ -359,6 +349,6 @@
     bottom: -40px;
     left: 0;
     width: 100%;
-    z-index: 0;
+    z-index: -1;
   }
 </style>

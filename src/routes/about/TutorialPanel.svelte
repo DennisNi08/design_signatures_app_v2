@@ -2,7 +2,7 @@
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script lang="ts" context="module">
+<script lang="ts" module>
   import type { TypedMediaDef } from "../../components/TypedMedia.svelte";
 
   export type Tutorial = [TypedMediaDef, string][];
@@ -18,19 +18,24 @@
 </script>
 
 <script lang="ts">
-  import { Carousel, CarouselItem } from "svelte-snappy-carousel";
+  import Carousel from "../../components/Carousel.svelte";
+  import CarouselItem from "../../components/CarouselItem.svelte"
   import CarouselControls from "../../components/CarouselControls.svelte";
   import DeviceOutline from "../../components/DeviceOutline.svelte";
   import TypedMedia from "../../components/TypedMedia.svelte";
 
-  export let tutorial: Tutorial;
+  interface Props {
+    tutorial: Tutorial;
+  }
+
+  let { tutorial }: Props = $props();
   // ensure tutorial doesn't get updated
   const data = tutorial;
 
-  let visibleItem = 0;
+  let visibleItem = $state(0);
 </script>
 
-<Carousel bind:visibleItem>
+<Carousel bind:visibleItem count={data.length}>
   {#each data as [media, label], i}
     <CarouselItem>
       <div class="pane">
@@ -43,21 +48,10 @@
       </div>
     </CarouselItem>
   {/each}
-  <CarouselControls
-    slot="outer-controls"
-    let:next
-    {next}
-    let:previous
-    {previous}
-    let:nextAvailable
-    {nextAvailable}
-    let:previousAvailable
-    {previousAvailable}
-    let:count
-    {count}
-    let:position
-    {position}
-  />
+
+  {#snippet controls({next, previous, nextAvailable,previousAvailable,count, position})}
+  <CarouselControls {next} {previous} {nextAvailable} {previousAvailable} {count} position={position} />
+  {/snippet}
 </Carousel>
 
 <style lang="scss">

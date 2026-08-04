@@ -7,7 +7,11 @@
   import { makeCanvasAction } from "../util/canvas";
   import { colorScheme } from "../util/colorScheme";
 
-  export let project: AsyncProject;
+  interface Props {
+    project: AsyncProject;
+  }
+
+  let { project }: Props = $props();
 
   const ENTRIES_TO_SHOW = 4;
   const TAU = 2 * Math.PI;
@@ -73,7 +77,7 @@
   });
 </script>
 
-<canvas use:grid />
+<canvas use:grid></canvas>
 
 <style lang="scss">
   canvas {

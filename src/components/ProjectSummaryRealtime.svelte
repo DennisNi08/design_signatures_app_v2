@@ -8,7 +8,11 @@
   import { expressiveDuration } from "../util/time";
   import ProjectSummary from "./ProjectSummary.svelte";
 
-  export let project: RealtimeProject;
+  interface Props {
+    project: RealtimeProject;
+  }
+
+  let { project }: Props = $props();
 
   let sums: number[] = new Array(project.designModel.activities.length);
   sums.fill(0);
@@ -24,7 +28,7 @@
     0
   );
 
-  let firstLast: [string, string];
+  let firstLast: [string, string] = $state();
   if (project.sessions.length === 0) {
     firstLast = ["—", "—"];
   } else {

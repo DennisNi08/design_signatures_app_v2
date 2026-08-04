@@ -7,9 +7,13 @@
   import ActivityToken from "../ActivityToken.svelte";
   import ActivityList from "./ActivityList.svelte";
 
-  export let designModel: DesignModel | null = null;
-  export let selected = false;
-  // export let empty = false;
+  interface Props {
+    designModel?: DesignModel | null;
+    selected?: boolean; // export let empty = false;
+  }
+
+  let { designModel = null, selected = false }: Props = $props();
+  
 </script>
 
 <div class="item card" class:selected>

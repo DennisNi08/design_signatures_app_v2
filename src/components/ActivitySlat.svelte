@@ -3,6 +3,8 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import Icon from "@iconify/svelte/dist/Icon.svelte";
   import ActivityToggle from "./ActivityToggle.svelte";
   import InvisibleButton from "./InvisibleButton.svelte";
@@ -10,23 +12,33 @@
   import infoIcon from "@iconify/icons-ic/baseline-info";
   import type SessionTracker from "../util/track";
 
-  export let activityName: string;
-  export let activityColor: readonly [string, string];
-  export let index: number;
-  export let tracker: SessionTracker;
-  export let showInfo: () => void;
+  interface Props {
+    activityName: string;
+    activityColor: readonly [string, string];
+    index: number;
+    tracker: SessionTracker;
+    showInfo: () => void;
+  }
+
+  let {
+    activityName,
+    activityColor,
+    index,
+    tracker,
+    showInfo
+  }: Props = $props();
 
   function toggle() {
     tracker.toggle(index);
   }
 
-  let status: boolean, currentDuration: number, totalActivityTime: number;
-  $: {
+  let status: boolean = $state(), currentDuration: number = $state(), totalActivityTime: number = $state();
+  run(() => {
     let state = tracker.getActivityState(index);
     status = state.status;
     currentDuration = state.currentDuration;
     totalActivityTime = state.totalActivityTime;
-  }
+  });
 </script>
 
 <div

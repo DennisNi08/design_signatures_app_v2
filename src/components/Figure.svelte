@@ -2,20 +2,26 @@
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script lang="ts" context="module">
-  // FIXME: move this to a build-time variable?
+<script lang="ts" module>
+  
   export const CDN_PREFIX = "https://cdn.design-awareness.com/app-assets/";
 </script>
 
 <script lang="ts">
-  export let path: string;
-  export let alt: string;
+  interface Props {
+    // FIXME: move this to a build-time variable?
+    path: string;
+    alt: string;
+    children?: import('svelte').Snippet;
+  }
+
+  let { path, alt, children }: Props = $props();
 </script>
 
 <figure>
   <img src="{CDN_PREFIX}{path}" {alt} />
   <figcaption>
-    <slot />
+    {@render children?.()}
   </figcaption>
 </figure>
 

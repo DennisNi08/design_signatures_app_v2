@@ -1,3 +1,5 @@
+<!-- @migration-task Error while migrating Svelte code: can't migrate `let state: ImportState = "empty";` to `$state` because there's a variable named state.
+     Rename the variable and try again or migrate by hand. -->
 <!--
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause

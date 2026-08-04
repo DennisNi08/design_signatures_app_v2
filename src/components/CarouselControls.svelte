@@ -3,27 +3,42 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import arrowLeft from "@iconify/icons-ic/outline-arrow-circle-left.js";
   import arrowRight from "@iconify/icons-ic/outline-arrow-circle-right.js";
   import Icon from "@iconify/svelte/dist/Icon.svelte";
 
-  export let next: () => void;
-  export let previous: () => void;
-  export let nextAvailable: boolean;
-  export let previousAvailable: boolean;
-  export let position: number;
-  export let count: number;
+  interface Props {
+    next: () => void;
+    previous: () => void;
+    nextAvailable: boolean;
+    previousAvailable: boolean;
+    position: number;
+    count: number;
+  }
+
+  let {
+    next,
+    previous,
+    nextAvailable,
+    previousAvailable,
+    position,
+    count
+  }: Props = $props();
 
   let _count = -1;
-  let countArr: number[];
-  $: if (_count !== count) {
-    countArr = new Array<number>(count).fill(0).map((_, i) => i);
-  }
+  let countArr: number[] = $state();
+  run(() => {
+    if (_count !== count) {
+      countArr = new Array<number>(count).fill(0).map((_, i) => i);
+    }
+  });
 </script>
 
 <div class="controls">
   <button
-    on:click={previous}
+    onclick={previous}
     disabled={!previousAvailable}
     aria-label="previous"
   >
@@ -35,10 +50,10 @@
         class="indicator"
         class:active={i === position}
         role="presentation"
-      />
+></div>
     {/each}
   </div>
-  <button on:click={next} disabled={!nextAvailable} aria-label="next">
+  <button onclick={next} disabled={!nextAvailable} aria-label="next">
     <Icon icon={arrowRight} />
   </button>
 </div>

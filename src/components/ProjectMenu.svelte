@@ -20,13 +20,17 @@
   import type { PopupMenuDescriptor } from "./PopupMenu.svelte";
   import PopupMenu from "./PopupMenu.svelte";
 
-  export let project: AsyncProject | RealtimeProject;
+  interface Props {
+    project: AsyncProject | RealtimeProject;
+  }
 
-  let editProjectOpen = false;
-  let toggleProjectCompleteOpen = false;
-  let deleteProjectOpen = false;
+  let { project = $bindable() }: Props = $props();
 
-  let menuDescriptor: PopupMenuDescriptor;
+  let editProjectOpen = $state(false);
+  let toggleProjectCompleteOpen = $state(false);
+  let deleteProjectOpen = $state(false);
+
+  let menuDescriptor: PopupMenuDescriptor = $state();
   function createMenuDescriptor() {
     menuDescriptor = [
       { label: "Edit", icon: editIcon, action: () => (editProjectOpen = true) },
@@ -52,8 +56,8 @@
   createMenuDescriptor();
 
   // edit
-  let editName = project.name;
-  let editDescription = project.description;
+  let editName = $state(project.name);
+  let editDescription = $state(project.description);
   function saveInfo() {
     editName = editName.trim();
     editDescription = editDescription.trim();
@@ -90,7 +94,7 @@
   }
 
   // delete
-  let active = true;
+  let active = $state(true);
   async function remove() {
     active = false;
     const toRemove = [];

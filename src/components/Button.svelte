@@ -3,19 +3,33 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { createBubbler } from 'svelte/legacy';
+
+  const bubble = createBubbler();
   import Icon from "@iconify/svelte/dist/Icon.svelte";
   import type { IconifyIcon } from "../types/IconifyIcon";
-  export let disabled = false;
-  export let small = false;
-  export let inlabel = false;
-  export let icon: IconifyIcon | null = null;
+  interface Props {
+    disabled?: boolean;
+    small?: boolean;
+    inlabel?: boolean;
+    icon?: IconifyIcon | null;
+    children?: import('svelte').Snippet;
+  }
+
+  let {
+    disabled = false,
+    small = false,
+    inlabel = false,
+    icon = null,
+    children
+  }: Props = $props();
 </script>
 
-<button class:small class:inlabel on:click {disabled}>
+<button class:small class:inlabel onclick={bubble('click')} {disabled}>
   {#if icon}
     <Icon {icon} />
   {/if}
-  <slot />
+  {@render children?.()}
 </button>
 
 <style lang="scss">

@@ -12,7 +12,7 @@
   import TrackingModeOption from "../components/TrackingModeOption.svelte";
   import Header from "../components/type/Header.svelte";
 
-  let option: "realtime" | "async" | null = null;
+  let option: "realtime" | "async" | null = $state(null);
 
   function go() {
     push(`/new/${option}/`);

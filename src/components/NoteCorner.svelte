@@ -3,7 +3,7 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 
-<div class="note-indicator" aria-label="This has a note." />
+<div class="note-indicator" aria-label="This has a note."></div>
 
 <style lang="scss">
   @import "src/styles/tokens";

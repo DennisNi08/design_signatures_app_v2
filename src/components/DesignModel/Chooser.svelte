@@ -14,12 +14,21 @@
   import RichLabel from "../RichLabel.svelte";
   import Masonry from "svelte-masonry/Masonry.svelte";
 
-  export let selectedDesignModel: DesignModel | null = null;
-  export let label = "Design Model";
-  export let createNew: (() => void) | null = null;
-  export let withEmpty = false;
+  interface Props {
+    selectedDesignModel?: DesignModel | null;
+    label?: string;
+    createNew?: (() => void) | null;
+    withEmpty?: boolean;
+  }
 
-  let allDesignModelsPromise: Promise<DesignModel[]>;
+  let {
+    selectedDesignModel = $bindable(null),
+    label = "Design Model",
+    createNew = null,
+    withEmpty = false
+  }: Props = $props();
+
+  let allDesignModelsPromise: Promise<DesignModel[]> = $state();
   function refreshSets() {
     allDesignModelsPromise = getAll("DesignModel").then((ids) =>
       Promise.all(ids.map(getDesignModel))

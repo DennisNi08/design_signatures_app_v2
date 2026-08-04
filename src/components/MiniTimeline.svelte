@@ -3,6 +3,8 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import { onDestroy } from "svelte";
   import {
     toActiveActivitiesTimeline,
@@ -13,11 +15,21 @@
   import { sortBy } from "../util/sort";
   import InvisibleButton from "./InvisibleButton.svelte";
 
-  export let session: RealtimeSession;
-  export let colors: readonly DesignModel["activities"][number]["color"][];
-  export let shouldUpdate: boolean;
-  export let timelineMode: "timeline" | "bundle" | "none";
-  export let currentTime: number;
+  interface Props {
+    session: RealtimeSession;
+    colors: readonly DesignModel["activities"][number]["color"][];
+    shouldUpdate: boolean;
+    timelineMode: "timeline" | "bundle" | "none";
+    currentTime: number;
+  }
+
+  let {
+    session,
+    colors,
+    shouldUpdate,
+    timelineMode = $bindable(),
+    currentTime
+  }: Props = $props();
 
   const REDRAW_TICK = 2000;
   const noop = () => {};
@@ -27,18 +39,20 @@
     REDRAW_TICK
   );
 
-  $: enableInterval(shouldUpdate);
+  run(() => {
+    enableInterval(shouldUpdate);
+  });
   onDestroy(destroyInterval);
 
-  let duration: number;
-  let timeline: readonly [[number, number], number[]][] = [];
+  let duration: number = $state();
+  let timeline: readonly [[number, number], number[]][] = $state([]);
 
   let activityDurations: {
     duration: number;
     color: readonly [string, string];
     previousDuration: number;
-  }[] = [];
-  let totalDuration = 0;
+  }[] = $state([]);
+  let totalDuration = $state(0);
 
   function calc() {
     duration = currentTime;
@@ -75,11 +89,13 @@
     }
   }
 
-  let lastMode: "timeline" | "bundle" | "none";
-  $: if (timelineMode !== lastMode) {
-    lastMode = timelineMode;
-    calc();
-  }
+  let lastMode: "timeline" | "bundle" | "none" = $state();
+  run(() => {
+    if (timelineMode !== lastMode) {
+      lastMode = timelineMode;
+      calc();
+    }
+  });
 
   let svgElement: Element;
   let width = 0;
@@ -102,7 +118,7 @@
   }
 </script>
 
-<svelte:window on:resize={resize} />
+<svelte:window onresize={resize} />
 <div class="container">
   <InvisibleButton on:click={toggleDisplayType}>
     <svg

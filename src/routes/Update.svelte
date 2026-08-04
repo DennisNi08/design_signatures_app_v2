@@ -6,7 +6,11 @@
   import { replace } from "svelte-spa-router/Router.svelte";
   import { delay } from "../util/delay";
 
-  export let params: { n: string };
+  interface Props {
+    params: { n: string };
+  }
+
+  let { params }: Props = $props();
 
   (async function () {
     try {

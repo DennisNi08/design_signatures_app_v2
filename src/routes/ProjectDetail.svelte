@@ -11,7 +11,11 @@
   import ProjectDetailAsync from "./ProjectDetailAsync.svelte";
   import ProjectDetailRealtime from "./ProjectDetailRealtime.svelte";
 
-  export let params: { id: string };
+  interface Props {
+    params: { id: string };
+  }
+
+  let { params }: Props = $props();
   let promise = getProjectOrFail(params.id);
 </script>
 

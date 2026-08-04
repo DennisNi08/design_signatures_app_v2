@@ -8,7 +8,11 @@
   import colorPresets from "../../data/colorPresets";
   import { randomID } from "../../util/id";
 
-  export let color: readonly [string, string];
+  interface Props {
+    color: readonly [string, string];
+  }
+
+  let { color = $bindable() }: Props = $props();
 
   let idPrefix = randomID();
 </script>

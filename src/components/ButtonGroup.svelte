@@ -3,11 +3,16 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  export let fill = false;
+  interface Props {
+    fill?: boolean;
+    children?: import('svelte').Snippet;
+  }
+
+  let { fill = false, children }: Props = $props();
 </script>
 
 <div class="group" class:fill>
-  <slot />
+  {@render children?.()}
 </div>
 
 <style lang="scss">

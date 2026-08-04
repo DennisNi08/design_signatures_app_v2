@@ -6,13 +6,17 @@
   import Link from "./Link.svelte";
   import arrow from "@iconify/icons-ic/baseline-arrow-back";
   import Icon from "@iconify/svelte/dist/Icon.svelte";
-  export let href: string = "/";
-  export let button: null | (() => void) = null;
+  interface Props {
+    href?: string;
+    button?: null | (() => void);
+  }
+
+  let { href = "/", button = null }: Props = $props();
 </script>
 
 <div class="back-button">
   {#if button}
-    <button on:click={button}>
+    <button onclick={button}>
       <Icon icon={arrow} />
       <span class="back">Back</span>
     </button>

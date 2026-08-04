@@ -3,6 +3,8 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import { pop, push } from "svelte-spa-router";
   import { location, replace } from "svelte-spa-router/Router.svelte";
   import BackButton from "../components/BackButton.svelte";
@@ -22,26 +24,32 @@
   import type { DesignModel } from "../data/schema";
   import { delay } from "../util/delay";
 
-  let name = "";
-  let description = "";
-  let reportingPeriod: "day" | "week" | null = null;
-  let periodAlignment: number = 0;
+  let name = $state("");
+  let description = $state("");
+  let reportingPeriod: "day" | "week" | null = $state(null);
+  let periodAlignment: number = $state(0);
 
-  let designModel: DesignModel;
-  let isCreating = false;
+  let designModel: DesignModel = $state();
+  let isCreating = $state(false);
 
-  export let params: { wild: string };
-
-  let periodsPage: 0 | 1 | 2 = 0;
-  $: if (periodAlignment === -1) {
-    periodsPage++;
-    if (periodsPage > 2) {
-      periodsPage = 0;
-    }
-    setTimeout(() => {
-      periodAlignment = [0, 2, 5][periodsPage];
-    }, 0);
+  interface Props {
+    params: { wild: string };
   }
+
+  let { params }: Props = $props();
+
+  let periodsPage: 0 | 1 | 2 = $state(0);
+  run(() => {
+    if (periodAlignment === -1) {
+      periodsPage++;
+      if (periodsPage > 2) {
+        periodsPage = 0;
+      }
+      setTimeout(() => {
+        periodAlignment = [0, 2, 5][periodsPage];
+      }, 0);
+    }
+  });
 
   const periodOptions: [number, string][][] = [
     [
@@ -62,12 +70,14 @@
     ],
   ];
 
-  let canContinue = false;
-  $: canContinue =
-    name !== "" &&
-    reportingPeriod !== null &&
-    designModel !== null &&
-    !isCreating;
+  let canContinue = $state(false);
+  run(() => {
+    canContinue =
+      name !== "" &&
+      reportingPeriod !== null &&
+      designModel !== null &&
+      !isCreating;
+  });
 
   async function go() {
     isCreating = true;

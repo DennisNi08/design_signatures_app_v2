@@ -3,6 +3,8 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import createIcon from "@iconify/icons-ic/baseline-create";
   import undoIcon from "@iconify/icons-ic/baseline-history";
   import pauseIcon from "@iconify/icons-ic/baseline-pause";
@@ -38,21 +40,25 @@
 
   type ModalName = "note" | "paused" | "options" | "info" | "undo";
 
-  export let params: { id: string; wild: ModalName };
+  interface Props {
+    params: { id: string; wild: ModalName };
+  }
+
+  let { params }: Props = $props();
 
   const TIMER_TICK = 100;
   const SAVE_FREQUENCY = 1000 * 60;
 
-  let tracker: SessionTracker;
+  let tracker: SessionTracker = $state();
 
-  let projectTime = 0;
-  let timerDisplayMode: "project" | "session" | "none" = "session";
-  let visualizationMode: "timeline" | "bundle" | "none" = "timeline";
+  let projectTime = $state(0);
+  let timerDisplayMode: "project" | "session" | "none" = $state("session");
+  let visualizationMode: "timeline" | "bundle" | "none" = $state("timeline");
 
-  let errorLoading = false;
-  let hasProject = false;
+  let errorLoading = $state(false);
+  let hasProject = $state(false);
   let thenProject = getRealtimeProject(params.id);
-  let project: RealtimeProject;
+  let project: RealtimeProject = $state();
   thenProject.then((_project) => {
     if (!_project) {
       errorLoading = true;
@@ -74,9 +80,9 @@
 
   //#region timing
   let activeSubsession = false;
-  let pastSessionTime = 0;
+  let pastSessionTime = $state(0);
   let thisSubsessionStart = 0;
-  let subsessionTime = 0;
+  let subsessionTime = $state(0);
 
   function startTracking() {
     activeSubsession = true;
@@ -113,15 +119,19 @@
   );
 
   // tracking is enabled when no modal is open
-  $: enableInterval(hasProject && !params.wild);
-  $: enableSaveInterval(hasProject && !params.wild);
+  run(() => {
+    enableInterval(hasProject && !params.wild);
+  });
+  run(() => {
+    enableSaveInterval(hasProject && !params.wild);
+  });
   //#endregion timing
 
   //#region modals
   // bind this to a Modal's `visible` to enable closing it via tap on scrim
   // an inner Link[up] or closeModal() will also work!
-  let bindModalOpen = true;
-  let goingUp = false;
+  let bindModalOpen = $state(true);
+  let goingUp = $state(false);
 
   async function closeModal() {
     goingUp = true;
@@ -150,8 +160,8 @@
     color: readonly [string, string];
     index: number;
   }
-  let editingActivity = false;
-  let selectedActivity: ActivitySpec, selectedActivityTemp: ActivitySpec;
+  let editingActivity = $state(false);
+  let selectedActivity: ActivitySpec = $state(), selectedActivityTemp: ActivitySpec = $state();
   const openInfo = (i: number) => () => {
     editingActivity = false;
     selectedActivity = {
@@ -201,9 +211,11 @@
       },
     },
   ];
-  $: if (params.wild === "info" && !selectedActivity) {
-    closeModal();
-  }
+  run(() => {
+    if (params.wild === "info" && !selectedActivity) {
+      closeModal();
+    }
+  });
 
   async function stopTrackingButton() {
     if (params.wild) {
@@ -216,7 +228,9 @@
     goUpSafe(`/projects/${params.id}/`);
   }
 
-  $: if (params.wild && !bindModalOpen && !goingUp) closeModal();
+  run(() => {
+    if (params.wild && !bindModalOpen && !goingUp) closeModal();
+  });
   //#endregion modals
 
   //#region component destroy
@@ -262,8 +276,8 @@
   //#endregion
 
   //#region notes
-  let noteText = "";
-  let noteSaving = false;
+  let noteText = $state("");
+  let noteSaving = $state(false);
   async function saveNote() {
     noteSaving = true;
     const project = await thenProject;
@@ -283,7 +297,7 @@
   //#endregion
 </script>
 
-<svelte:window on:beforeunload={beforeUnload} on:blur={blur} />
+<svelte:window onbeforeunload={beforeUnload} onblur={blur} />
 <main class="device-frame page">
   <ContentFrame>
     {#if hasProject}
@@ -294,7 +308,7 @@
             sessionTime={subsessionTime + pastSessionTime}
             {projectTime}
           />
-          <div class="flex-spacer" />
+          <div class="flex-spacer"></div>
           <Button small icon={settingsIcon} on:click={openModal("options")}>
             Options
           </Button>

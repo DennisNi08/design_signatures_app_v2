@@ -2,7 +2,7 @@
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script lang="ts" context="module">
+<script lang="ts" module>
   export const BUILDER_SUFFIX = "model";
   export const BUILDER_MODAL_SUFFIX = "model!";
 </script>
@@ -20,9 +20,7 @@
   import { newDesignModel } from "../../data/database";
   import { pop, push, location } from "svelte-spa-router";
 
-  export let designModel: DesignModel;
-  export let showModal: boolean;
-  let modalId = -1;
+  let modalId = $state(-1);
 
   function openModal(i: number) {
     modalId = i;
@@ -47,12 +45,18 @@
     return () => lastId++;
   })();
 
-  export let startingPoint: DesignModel;
-  let name = startingPoint.name;
-  let activities = startingPoint.activities.map<ActivityWithID>((activity) => ({
+  interface Props {
+    designModel: DesignModel;
+    showModal: boolean;
+    startingPoint: DesignModel;
+  }
+
+  let { designModel = $bindable(), showModal, startingPoint }: Props = $props();
+  let name = $state(startingPoint.name);
+  let activities = $state(startingPoint.activities.map<ActivityWithID>((activity) => ({
     ...activity,
     id: nextId(),
-  }));
+  })));
 
   function addItem() {
     const id = nextId();
@@ -74,13 +78,12 @@
     activities = activities.filter((_, _i) => _i !== i);
   }
 
-  let ok: boolean;
-  $: ok =
-    name !== "" &&
+  let ok: boolean = $derived(name !== "" &&
     activities.length >= 2 &&
-    activities.every((activity) => activity.name && activity.code);
+    activities.every((activity) => activity.name && activity.code));
 
-  let saving = false;
+
+  let saving = $state(false);
   async function build() {
     let as = newDesignModel();
     as.name = name;
@@ -98,7 +101,7 @@
     await pop();
   }
 
-  let dragDisabled = true;
+  let dragDisabled = $state(true);
   function handleDragConsider(e: {
     detail: { items: any; info: { source: any; trigger: any } };
   }) {
@@ -136,13 +139,13 @@
   <div class="label">Activities</div>
   <ul
     use:dndzone={{ items: activities, dragDisabled, dropTargetStyle: {} }}
-    on:consider={handleDragConsider}
-    on:finalize={handleDragFinalize}
+    onconsider={handleDragConsider}
+    onfinalize={handleDragFinalize}
   >
     {#each activities as activity, i (activity.id)}
       <li>
         <ActivityEditor
-          bind:activity
+          bind:activity = {activities[i]}
           bind:dragDisabled
           isModalOpen={showModal && modalId === i}
           openModal={() => openModal(i)}

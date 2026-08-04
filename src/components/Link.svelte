@@ -2,7 +2,7 @@
   Copyright (c) 2021, Design Awareness Contributors.
   SPDX-License-Identifier: BSD-3-Clause
 -->
-<script lang="ts" context="module">
+<script lang="ts" module>
   import { push, replace } from "svelte-spa-router/Router.svelte";
   import { goUpSafe } from "../util/history";
 
@@ -40,10 +40,21 @@
 </script>
 
 <script lang="ts">
-  export let href: string;
-  export let up = false;
-  export let enforce = false;
-  export let horizontal = false;
+  interface Props {
+    href: string;
+    up?: boolean;
+    enforce?: boolean;
+    horizontal?: boolean;
+    children?: import('svelte').Snippet;
+  }
+
+  let {
+    href,
+    up = false,
+    enforce = false,
+    horizontal = false,
+    children
+  }: Props = $props();
 
   function click(evt: MouseEvent) {
     evt.preventDefault();
@@ -51,8 +62,8 @@
   }
 </script>
 
-<a href={"#" + href} on:click={click}>
-  <slot />
+<a href={"#" + href} onclick={click}>
+  {@render children?.()}
 </a>
 
 <style lang="scss">

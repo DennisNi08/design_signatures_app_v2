@@ -7,11 +7,15 @@
 
   const MAX_DURATION = 60 * 60 * 1000; // one hour
 
-  export let project: RealtimeProject;
+  interface Props {
+    project: RealtimeProject;
+  }
+
+  let { project }: Props = $props();
 
   let colors = project.designModel.activities.map((activity) => activity.color);
 
-  let duration = 0;
+  let duration = $state(0);
   let sessions: RealtimeSession[] = [];
   for (let i = 0; duration < MAX_DURATION && i < project.sessions.length; i++) {
     sessions.push(project.sessions[i]);

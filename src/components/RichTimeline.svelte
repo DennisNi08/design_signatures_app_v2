@@ -3,42 +3,67 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import type { RealtimeProject } from "../data/schema";
   import Button from "./Button.svelte";
   import ButtonGroup from "./ButtonGroup.svelte";
   import iconZoomOut from "@iconify/icons-ic/baseline-zoom-out";
   import iconZoomIn from "@iconify/icons-ic/baseline-zoom-in";
 
-  export let project: RealtimeProject;
 
-  // user controls
-  export let scalable = false;
+  
 
-  // display options
-  export let sessionMarkers = true;
-  export let activityLines = true;
-  export let activityNames = true;
+  
 
-  export let barHeight = 12;
-  export let barGap = 4;
-  export let padding = 4;
-  export let gridlineWeight = 2;
 
-  // -1: resize automatically;
-  export let scale = -1;
-  export let rescaleFactor = 1.5;
+  
 
-  // set nonzero to use fixed with instead of scale
-  export let width = 0;
+  
 
-  // when true, codes fixed at left when scrolling
-  export let fixedCodes = true;
-  // when fixedCodes is false, sets width of codes area
-  export let codeWidth = 48;
+  
+  
+  interface Props {
+    project: RealtimeProject;
+    // user controls
+    scalable?: boolean;
+    // display options
+    sessionMarkers?: boolean;
+    activityLines?: boolean;
+    activityNames?: boolean;
+    barHeight?: number;
+    barGap?: number;
+    padding?: number;
+    gridlineWeight?: number;
+    // -1: resize automatically;
+    scale?: any;
+    rescaleFactor?: number;
+    // set nonzero to use fixed with instead of scale
+    width?: number;
+    // when true, codes fixed at left when scrolling
+    fixedCodes?: boolean;
+    // when fixedCodes is false, sets width of codes area
+    codeWidth?: number;
+  }
 
-  let displayHeight: number;
-  $: displayHeight =
-    colors.length * (barHeight + barGap) - barGap + padding * 2;
+  let {
+    project,
+    scalable = false,
+    sessionMarkers = true,
+    activityLines = true,
+    activityNames = true,
+    barHeight = 12,
+    barGap = 4,
+    padding = 4,
+    gridlineWeight = 2,
+    scale = $bindable(-1),
+    rescaleFactor = 1.5,
+    width = 0,
+    fixedCodes = true,
+    codeWidth = 48
+  }: Props = $props();
+
+  let displayHeight: number = $derived(colors.length * (barHeight + barGap) - barGap + padding * 2);
 
   let colors = project.designModel.activities.map(({ color }) => color);
 
@@ -50,9 +75,9 @@
     scale *= rescaleFactor;
   }
 
-  let totalDuration = project.sessions
+  let totalDuration = $state(project.sessions
     .map((s) => s.duration)
-    .reduce((a, b) => a + b, 0);
+    .reduce((a, b) => a + b, 0));
 
   if (!totalDuration) {
     totalDuration = 1;
@@ -62,9 +87,6 @@
     scale = totalDuration / 270;
   }
 
-  $: if (width !== 0) {
-    scale = totalDuration / width;
-  }
 
   let priorDuration = 0;
   let priorDurations: number[] = [];
@@ -78,6 +100,12 @@
     priorDuration: priorDurations[i],
   }));
   priorDurations.shift();
+  
+  run(() => {
+    if (width !== 0) {
+      scale = totalDuration / width;
+    }
+  });
 </script>
 
 <div class="rich-timeline-container">

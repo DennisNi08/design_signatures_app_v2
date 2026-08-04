@@ -3,6 +3,8 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import caretDownIcon from "@iconify/icons-ic/baseline-keyboard-arrow-down";
   import caretUpIcon from "@iconify/icons-ic/baseline-keyboard-arrow-up";
   import Icon from "@iconify/svelte/dist/Icon.svelte";
@@ -16,26 +18,37 @@
   );
 
   const key = randomID();
-  export let icon: undefined | IconifyIcon = undefined;
-  export let label: string;
+  interface Props {
+    icon?: undefined | IconifyIcon;
+    label: string;
+    children?: import('svelte').Snippet;
+  }
 
-  let open = false;
-  $: open = $store.key === key;
+  let { icon = undefined, label, children }: Props = $props();
+
+  let open = $state(false);
+  run(() => {
+    open = $store.key === key;
+  });
 </script>
 
 <div class="wrapper">
   <AccordionItem {key}>
-    <button slot="header" class="header">
-      {#if icon}
-        <Icon {icon} />
-      {/if}
-      <h4>{label}</h4>
+    {#snippet header()}
+        <button  class="header">
+        {#if icon}
+          <Icon {icon} />
+        {/if}
+        <h4>{label}</h4>
 
-      <Icon icon={open ? caretUpIcon : caretDownIcon} />
-    </button>
-    <div slot="body" class="card-body">
-      <slot />
-    </div>
+        <Icon icon={open ? caretUpIcon : caretDownIcon} />
+      </button>
+      {/snippet}
+    {#snippet body()}
+        <div  class="card-body">
+        {@render children?.()}
+      </div>
+      {/snippet}
   </AccordionItem>
 </div>
 

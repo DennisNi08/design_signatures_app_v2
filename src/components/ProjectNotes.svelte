@@ -17,11 +17,15 @@
   import Modal from "./Modal.svelte";
   import Header from "./type/Header.svelte";
 
-  export let project: AsyncProject | RealtimeProject;
+  interface Props {
+    project: AsyncProject | RealtimeProject;
+  }
+
+  let { project = $bindable() }: Props = $props();
 
   let activeNote: ProjectNote | null = null;
-  let activeNoteContent = "";
-  let activeNoteIsNew = false;
+  let activeNoteContent = $state("");
+  let activeNoteIsNew = $state(false);
 
   function newNote() {
     activeNote = newProjectNote();
@@ -40,7 +44,7 @@
       push(`/projects/${project.id}/?note`);
     }
   }
-  let isSaving: boolean = false;
+  let isSaving: boolean = $state(false);
   async function save() {
     if (activeNote) {
       isSaving = true;
@@ -82,7 +86,7 @@
     <Button small icon={addIcon} on:click={newNote}>Add note</Button>
   {/if}
   {#each sortBy("created", project.notes, false) as note}
-    <button class="note" on:click={edit(note)}>
+    <button class="note" onclick={edit(note)}>
       <div class="note-meta">
         {note.created.toLocaleDateString(undefined, {
           day: "numeric",

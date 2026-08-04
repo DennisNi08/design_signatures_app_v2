@@ -9,7 +9,11 @@
 
   import type { TeamMemberProfile } from "./team";
 
-  export let profile: TeamMemberProfile;
+  interface Props {
+    profile: TeamMemberProfile;
+  }
+
+  let { profile }: Props = $props();
 </script>
 
 <div class="card">

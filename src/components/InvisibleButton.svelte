@@ -3,11 +3,19 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { createBubbler } from 'svelte/legacy';
+
+  const bubble = createBubbler();
+  interface Props {
+    children?: import('svelte').Snippet;
+  }
+
+  let { children }: Props = $props();
   let disabled = false;
 </script>
 
-<button on:click {disabled}>
-  <slot />
+<button onclick={bubble('click')} {disabled}>
+  {@render children?.()}
 </button>
 
 <style lang="scss">

@@ -8,12 +8,23 @@
 
   type Options = string | number;
 
-  export let direction: "horizontal" | "vertical" = "horizontal";
-  export let options: [Options, string][];
-  export let value: Options | null;
-  export let label: string | undefined = undefined;
-  export let inlabel: boolean | undefined = undefined;
-  export let fullWidth: boolean | undefined = undefined;
+  interface Props {
+    direction?: "horizontal" | "vertical";
+    options: [Options, string][];
+    value: Options | null;
+    label?: string | undefined;
+    inlabel?: boolean | undefined;
+    fullWidth?: boolean | undefined;
+  }
+
+  let {
+    direction = "horizontal",
+    options,
+    value = $bindable(),
+    label = undefined,
+    inlabel = undefined,
+    fullWidth = undefined
+  }: Props = $props();
 </script>
 
 <SegmentedComponentSelector

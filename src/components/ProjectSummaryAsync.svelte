@@ -8,9 +8,8 @@
   import { fromDate, MONTH_SHORT_NAME } from "../util/date";
   import ProjectSummary from "./ProjectSummary.svelte";
 
-  export let project: AsyncProject;
 
-  let activityTotals: number[];
+  let activityTotals: number[] = $state();
   function updateActivityTotals() {
     activityTotals = sumActivityTimes(
       project.entries,
@@ -18,7 +17,7 @@
     ).map(({ value }) => value);
   }
 
-  let firstLast: [string, string];
+  let firstLast: [string, string] = $state();
   function updateFirstLast() {
     if (project.entries.length === 0) {
       firstLast = ["—", "—"];
@@ -38,7 +37,12 @@
     firstLast = [shortDateStr(first), shortDateStr(last)];
   }
 
-  export let update;
+  interface Props {
+    project: AsyncProject;
+    update: any;
+  }
+
+  let { project, update = $bindable() }: Props = $props();
   update = function () {
     updateActivityTotals();
     updateFirstLast();

@@ -3,12 +3,17 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  export let label: string;
+  interface Props {
+    label: string;
+    children?: import('svelte').Snippet;
+  }
+
+  let { label, children }: Props = $props();
 </script>
 
 <div class="label">
   <span>{label}</span>
-  <slot />
+  {@render children?.()}
 </div>
 
 <style lang="scss">

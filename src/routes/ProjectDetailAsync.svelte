@@ -3,6 +3,8 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { run } from 'svelte/legacy';
+
   import bellIcon from "@iconify/icons-ic/baseline-notifications-none";
   import { pop, push, querystring } from "svelte-spa-router";
   import reflectIcon from "../assets/reflectIcon";
@@ -27,9 +29,13 @@
   import { expressiveDurationM } from "../util/time";
   import AsyncEntryEditor from "./AsyncEntryEditor.svelte";
 
-  export let project: AsyncProject;
+  interface Props {
+    project: AsyncProject;
+  }
 
-  let showCanvas = false;
+  let { project = $bindable() }: Props = $props();
+
+  let showCanvas = $state(false);
   (async function () {
     showCanvas = await CONFIG.getDevShowCanvasTimelineOnProjectPage();
   })();
@@ -42,17 +48,17 @@
     ["month", "Month"],
   ];
   if (reportingPeriod === "day") viewOptions.unshift(["day", "Day"]);
-  let view: ViewMode = viewOptions[1][0];
-  let viewDate: Date = getToday();
-  let activeEntry: AsyncEntry | null = null;
+  let view: ViewMode = $state(viewOptions[1][0]);
+  let viewDate: Date = $state(getToday());
+  let activeEntry: AsyncEntry | null = $state(null);
 
-  let selectedActivity = -1;
+  let selectedActivity = $state(-1);
 
-  let updateSummary: () => void = function () {};
+  let updateSummary: () => void = $state(function () {});
 
-  let showEntry: boolean;
-  let wasShowingEntry = false;
-  $: {
+  let showEntry: boolean = $state();
+  let wasShowingEntry = $state(false);
+  run(() => {
     showEntry = $querystring === "entry";
     if (showEntry && !activeEntry) pop();
     if (wasShowingEntry && !showEntry && activeEntry && activeEntry.dirty) {
@@ -60,7 +66,7 @@
       updateSummary?.();
     }
     wasShowingEntry = showEntry;
-  }
+  });
 
   async function saveEntry() {
     if (!activeEntry) return;
@@ -72,7 +78,7 @@
     await pop();
   }
 
-  let entryLabel: string = "";
+  let entryLabel: string = $state("");
 </script>
 
 <main class="device-frame page">
@@ -144,7 +150,7 @@
 
       {#if project && showCanvas}
         <div class="canvas-timeline-container">
-          <canvas use:dotTimeline={{ project }} />
+          <canvas use:dotTimeline={{ project }}></canvas>
         </div>
       {/if}
 

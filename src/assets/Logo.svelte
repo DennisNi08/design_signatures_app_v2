@@ -3,8 +3,12 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  export let fill = "white";
-  export let width = "4rem";
+  interface Props {
+    fill?: string;
+    width?: string;
+  }
+
+  let { fill = "white", width = "4rem" }: Props = $props();
 </script>
 
 <div style={"width: " + width}>

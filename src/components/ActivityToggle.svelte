@@ -3,20 +3,27 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
+  import { createBubbler } from 'svelte/legacy';
+
+  const bubble = createBubbler();
   import { randomID } from "../util/id";
 
-  export let checked: boolean;
-  export let activityName: string;
+  interface Props {
+    checked: boolean;
+    activityName: string;
+  }
+
+  let { checked = $bindable(), activityName }: Props = $props();
 
   const id = randomID();
 </script>
 
 <div class="container">
-  <input type="checkbox" bind:checked on:change {id} />
+  <input type="checkbox" bind:checked onchange={bubble('change')} {id} />
   <label for={id} aria-label="Toggle {activityName}">
     <div role="presentation" class="toggle">
-      <div class="thumb" />
-      <div class="background" />
+      <div class="thumb"></div>
+      <div class="background"></div>
     </div>
   </label>
 </div>

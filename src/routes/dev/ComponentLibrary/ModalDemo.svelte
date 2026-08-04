@@ -11,13 +11,13 @@
   import Header from "../../../components/type/Header.svelte";
   import SectionHeader from "../../../components/type/SectionHeader.svelte";
 
-  let title = "Title";
-  let status = "Status";
-  let visible = false;
-  let closeWithScrim = true;
-  let maxWidth = false;
-  let h = 100;
-  let twoButtons = false;
+  let title = $state("Title");
+  let status = $state("Status");
+  let visible = $state(false);
+  let closeWithScrim = $state(true);
+  let maxWidth = $state(false);
+  let h = $state(100);
+  let twoButtons = $state(false);
 
   let button = { label: "Button", onClick: () => alert("clicked button") };
 </script>

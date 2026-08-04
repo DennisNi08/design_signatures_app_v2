@@ -11,10 +11,14 @@
   import Builder from "./Builder.svelte";
   import Chooser from "./Chooser.svelte";
 
-  let startingPoint: DesignModel | null = null;
-  export let designModel: DesignModel;
+  let startingPoint: DesignModel | null = $state(null);
 
-  export let showModal: boolean;
+  interface Props {
+    designModel: DesignModel;
+    showModal: boolean;
+  }
+
+  let { designModel = $bindable(), showModal }: Props = $props();
 </script>
 
 <div class="device-frame">
