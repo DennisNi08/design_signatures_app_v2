@@ -3,7 +3,6 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  import { createEventDispatcher } from "svelte";
   import Button from "./Button.svelte";
   import ButtonGroup from "./ButtonGroup.svelte";
   import Header from "./type/Header.svelte";
@@ -24,6 +23,7 @@
     disabled?: boolean;
   }[];
     children?: import('svelte').Snippet;
+    onclose?: () => void
   }
 
   let {
@@ -33,10 +33,9 @@
     closeWithScrim = true,
     maxWidth = false,
     buttons = [],
-    children
+    children,
+    onclose
   }: Props = $props();
-
-  const dispatch = createEventDispatcher();
 
   function inject(node: HTMLElement) {
     document.body.appendChild(node);
@@ -49,7 +48,7 @@
   }
 
   function clickScrim() {
-    dispatch("close");
+    onclose?.();
     if (closeWithScrim) {
       visible = false;
     }
@@ -58,7 +57,7 @@
 
 {#if visible}
   <div role="dialog" aria-labelledby="dialog__Title" use:inject>
-    <div class="scrim" onclick={clickScrim}></div>
+    <div class="scrim" onclick={clickScrim} role = "button" tabindex = "0" onkeydown={(e) => e.key == 'Enter' &&clickScrim()}></div>
     <div class="modal" class:maxWidth>
       {#if status}
         <div class="status">{status}</div>
@@ -73,7 +72,7 @@
         {#if buttons.length}
           <ButtonGroup>
             {#each buttons as { label, onClick, icon, disabled }}
-              <Button small on:click={onClick} {disabled} {icon}>{label}</Button
+              <Button small onclick={onClick} {disabled} {icon}>{label}</Button
               >
             {/each}
           </ButtonGroup>

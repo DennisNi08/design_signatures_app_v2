@@ -7,7 +7,6 @@
 </script>
 
 <script lang="ts">
-  import { run } from 'svelte/legacy';
 
   import addIcon from "@iconify/icons-ic/baseline-add";
   import leftChevron from "@iconify/icons-ic/baseline-chevron-left";
@@ -44,8 +43,6 @@
   import Modal from "./Modal.svelte";
   import NoteCorner from "./NoteCorner.svelte";
   import SegmentedSelector from "./SegmentedSelector.svelte";
-
-  let { reportingPeriod, periodAlignment } = project;
   let viewMonthDisplay: string = $state("");
   let viewYearDisplay: string = $state("");
   let viewContextDisplay: string = $state("");
@@ -84,8 +81,10 @@
     selectedActivity = $bindable()
   }: Props = $props();
 
+  let { reportingPeriod, periodAlignment } = project;
+
   let userDate: string = $state(toDateString(viewDate));
-  let userDateField: HTMLInputElement = $state();
+  let userDateField: HTMLInputElement | undefined = $state();
   let showUserDate = $state(false);
 
   /**
@@ -198,8 +197,8 @@
     );
   }
 
-  let lastView = $state(view);
-  run(() => {
+  let lastView = view;
+  $effect(() => {
     if (lastView !== view) {
       lastView = view;
       if (view === "day") {
@@ -452,7 +451,7 @@
             {#if !activeEntry}
               <div class="dotgrid-chart-banner">
                 No data for this period.
-                <Button small icon={addIcon} on:click={addEntry}
+                <Button small icon={addIcon} onclick={addEntry}
                   >Add new entry</Button
                 >
               </div>

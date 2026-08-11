@@ -12,7 +12,6 @@
 </script>
 
 <script lang="ts">
-  import { run } from 'svelte/legacy';
 
   interface Props {
     bars: Bar[];
@@ -20,10 +19,7 @@
 
   let { bars }: Props = $props();
 
-  let max = $state(0);
-  run(() => {
-    max = Math.max(...bars.map(({ value }) => value));
-  });
+  let max = $derived(Math.max(...bars.map(({ value }) => value)));
 </script>
 
 <div class="chart">

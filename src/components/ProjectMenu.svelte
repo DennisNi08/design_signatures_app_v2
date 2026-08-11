@@ -30,7 +30,7 @@
   let toggleProjectCompleteOpen = $state(false);
   let deleteProjectOpen = $state(false);
 
-  let menuDescriptor: PopupMenuDescriptor = $state();
+  let menuDescriptor: PopupMenuDescriptor | null= $state(null);
   function createMenuDescriptor() {
     menuDescriptor = [
       { label: "Edit", icon: editIcon, action: () => (editProjectOpen = true) },

@@ -44,7 +44,7 @@
   });
   onDestroy(destroyInterval);
 
-  let duration: number = $state();
+  let duration: number = $state(0);
   let timeline: readonly [[number, number], number[]][] = $state([]);
 
   let activityDurations: {
@@ -89,7 +89,7 @@
     }
   }
 
-  let lastMode: "timeline" | "bundle" | "none" = $state();
+  let lastMode: "timeline" | "bundle" | "none" = $state("none");
   run(() => {
     if (timelineMode !== lastMode) {
       lastMode = timelineMode;
@@ -120,7 +120,7 @@
 
 <svelte:window onresize={resize} />
 <div class="container">
-  <InvisibleButton on:click={toggleDisplayType}>
+  <InvisibleButton onclick={toggleDisplayType}>
     <svg
       preserveAspectRatio="none"
       viewBox="0 0 {timelineMode === 'timeline' ? duration : totalDuration} 1"

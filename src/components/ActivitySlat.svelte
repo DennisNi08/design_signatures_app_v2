@@ -32,7 +32,7 @@
     tracker.toggle(index);
   }
 
-  let status: boolean = $state(), currentDuration: number = $state(), totalActivityTime: number = $state();
+  let status: boolean = $state(false), currentDuration: number = $state(0), totalActivityTime: number = $state(0);
   run(() => {
     let state = tracker.getActivityState(index);
     status = state.status;
@@ -46,11 +46,11 @@
   class:active={status}
   style="--activity-color-light: #{activityColor[0]}; --activity-color-dark: #{activityColor[1]}"
 >
-  <InvisibleButton on:click={showInfo}>
+  <InvisibleButton onclick={showInfo}>
     <Icon icon={infoIcon} />
   </InvisibleButton>
   <div class="name">{activityName}</div>
-  <ActivityToggle {activityName} checked={status} on:change={toggle} />
+  <ActivityToggle {activityName} checked={status} onchange={toggle} />
 </div>
 
 <style lang="scss">

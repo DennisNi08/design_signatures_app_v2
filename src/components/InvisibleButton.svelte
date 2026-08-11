@@ -3,18 +3,16 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  import { createBubbler } from 'svelte/legacy';
-
-  const bubble = createBubbler();
   interface Props {
+    onclick?: (e: MouseEvent) => void;
     children?: import('svelte').Snippet;
   }
 
-  let { children }: Props = $props();
+  let {onclick, children }: Props = $props();
   let disabled = false;
 </script>
 
-<button onclick={bubble('click')} {disabled}>
+<button {onclick}>
   {@render children?.()}
 </button>
 

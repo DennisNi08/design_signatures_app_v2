@@ -7,13 +7,17 @@ https://svelte.dev/e/js_parse_error -->
 <script lang="ts">
   import Button from "./Button.svelte";
 
-  export let disabled = false;
-  export let label: string;
+  interface Props {
+    disabled?: boolean;
+    label: string;
+    onclick?: (e:MouseEvent) =>void
+  }
+  let {disabled = false, label, onclick}: Props = $props();
 </script>
 
-<div class="spacer" role="presentation" />
+<div class="spacer" role="presentation" ></div>
 <div class="bar" class:disabled>
-  <Button on:click {disabled}>{label}</Button>
+  <Button {disabled} {onclick}>{label}</Button>
 </div>
 
 <style type="scss">

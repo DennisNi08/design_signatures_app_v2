@@ -3,9 +3,6 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  import { createBubbler } from 'svelte/legacy';
-
-  const bubble = createBubbler();
   import Icon from "@iconify/svelte/dist/Icon.svelte";
   import type { IconifyIcon } from "../types/IconifyIcon";
   interface Props {
@@ -14,6 +11,7 @@
     inlabel?: boolean;
     icon?: IconifyIcon | null;
     children?: import('svelte').Snippet;
+    onclick?: (e:MouseEvent) => void
   }
 
   let {
@@ -21,11 +19,12 @@
     small = false,
     inlabel = false,
     icon = null,
-    children
+    children,
+    onclick
   }: Props = $props();
 </script>
 
-<button class:small class:inlabel onclick={bubble('click')} {disabled}>
+<button class:small class:inlabel {onclick} {disabled}>
   {#if icon}
     <Icon {icon} />
   {/if}

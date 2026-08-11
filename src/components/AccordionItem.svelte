@@ -7,7 +7,7 @@
 
   import caretDownIcon from "@iconify/icons-ic/baseline-keyboard-arrow-down";
   import caretUpIcon from "@iconify/icons-ic/baseline-keyboard-arrow-up";
-  import Icon from "@iconify/svelte/dist/Icon.svelte";
+  import Icon from "@iconify/svelte";
   import { getContext } from "svelte";
   import { AccordionItem } from "svelte-collapsible";
   import type { IconifyIcon } from "../types/IconifyIcon";
@@ -34,21 +34,16 @@
 
 <div class="wrapper">
   <AccordionItem {key}>
-    {#snippet header()}
-        <button  class="header">
-        {#if icon}
-          <Icon {icon} />
+    <button class="header" slot="header">
+      {#if icon}
+        <Icon {icon} />
         {/if}
         <h4>{label}</h4>
-
-        <Icon icon={open ? caretUpIcon : caretDownIcon} />
-      </button>
-      {/snippet}
-    {#snippet body()}
-        <div  class="card-body">
-        {@render children?.()}
-      </div>
-      {/snippet}
+        <Icon icon={open ? caretUpIcon : caretDownIcon}/>
+    </button>
+    <div class="card-body" slot = "body">
+      {@render children?.()}
+    </div>
   </AccordionItem>
 </div>
 

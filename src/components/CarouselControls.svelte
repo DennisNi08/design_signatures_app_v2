@@ -3,8 +3,6 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import arrowLeft from "@iconify/icons-ic/outline-arrow-circle-left.js";
   import arrowRight from "@iconify/icons-ic/outline-arrow-circle-right.js";
   import Icon from "@iconify/svelte/dist/Icon.svelte";
@@ -28,12 +26,7 @@
   }: Props = $props();
 
   let _count = -1;
-  let countArr: number[] = $state();
-  run(() => {
-    if (_count !== count) {
-      countArr = new Array<number>(count).fill(0).map((_, i) => i);
-    }
-  });
+  let countArr = $derived(Array.from({length:count}, (_,i) => i));
 </script>
 
 <div class="controls">

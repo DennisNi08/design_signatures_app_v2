@@ -3,9 +3,6 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  import { createBubbler } from 'svelte/legacy';
-
-  const bubble = createBubbler();
   import infoIcon from "@iconify/icons-ic/baseline-info";
   import editIcon from "@iconify/icons-ic/baseline-edit";
   import Icon from "@iconify/svelte/dist/Icon.svelte";
@@ -13,8 +10,6 @@
   import InvisibleButton from "./InvisibleButton.svelte";
   import InputField from "./InputField.svelte";
 
-
-  let inputUnit: string = $derived(entryMode === "raw" ? "hrs" : "%");
 
   let showInfo = $state(false);
   let showNote = $state(false);
@@ -26,6 +21,8 @@
     entryMode: "raw" | "percent";
     isTotalRow?: boolean;
     isTotalDisabled?: boolean;
+    oninput?:(e:Event) => void;
+    onblur?: (e:FocusEvent) => void;
   }
 
   let {
@@ -34,8 +31,12 @@
     note = $bindable(),
     entryMode,
     isTotalRow = false,
-    isTotalDisabled = false
+    isTotalDisabled = false,
+    oninput,
+    onblur,
   }: Props = $props();
+
+    let inputUnit: string = $derived(entryMode === "raw" ? "hrs" : "%");
 
   function select(this: HTMLInputElement) {
     // We don't use select() because this seems to show the context menu, too
@@ -46,7 +47,7 @@
     this.setSelectionRange(0, this.value.length);
     this.type = "number";
   }
-  
+
 </script>
 
 <div
@@ -57,7 +58,7 @@
 >
   <div class="slat-row">
     {#if !isTotalRow}
-      <InvisibleButton on:click={() => (showInfo = !showInfo)}>
+      <InvisibleButton onclick={() => (showInfo = !showInfo)}>
         <div class="icon infoIcon">
           <Icon icon={infoIcon} />
         </div>
@@ -70,15 +71,15 @@
     <input
       type="number"
       bind:value
-      oninput={bubble('input')}
-      onblur={bubble('blur')}
+      {oninput}
+      {onblur}
       onfocus={select}
       disabled={isTotalDisabled}
       min={0}
     />
     <div class="inputUnit">{inputUnit}</div>
     {#if !isTotalRow}
-      <InvisibleButton on:click={() => (showNote = !showNote)}>
+      <InvisibleButton onclick={() => (showNote = !showNote)}>
         <div class="icon editIcon" class:active={showNote || note}>
           <Icon icon={editIcon} />
         </div>

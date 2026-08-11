@@ -3,7 +3,6 @@
   SPDX-License-Identifier: BSD-3-Clause
 -->
 <script lang="ts">
-  import { run } from 'svelte/legacy';
 
   import type { AsyncEntry } from "../data/schema";
   import NoteCorner from "./NoteCorner.svelte";
@@ -15,12 +14,7 @@
 
   let { data, max }: Props = $props();
 
-  let size: number = $state(0);
-  run(() => {
-    if (data && data.value && max) {
-      size = Math.sqrt(data.value / max);
-    }
-  });
+  let size = $derived(data && data.value && max ? Math.sqrt(data.value / max) : 0);
 </script>
 
 <div class="cell" class:has-time={data?.value}>

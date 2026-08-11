@@ -6,12 +6,6 @@
   import ActivityToken from './ActivityToken.svelte';
   import type { DesignModel } from "../data/schema";
 
-  // FIXME: this probably shouldn't be a function of ActivityToken.
-  // I think it's only in the design model previewer, so since that's
-  
-  let designModel: DesignModel = $derived(forEach as DesignModel);
-  
-
   interface Props {
     // getting redone we should be able to take this away.
     forEach?: DesignModel | null;
@@ -32,7 +26,8 @@
     color = null,
     code = null
   }: Props = $props();
-
+  
+  let designModel: DesignModel = $derived(forEach as DesignModel);
   const NBSP = " ";
 </script>
 
